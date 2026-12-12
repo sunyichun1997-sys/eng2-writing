@@ -149,29 +149,53 @@
     }
     .word-tok.word-active { background: var(--primary); color: var(--primary-fg); padding: 1px 5px; }
 
-    /* Word & Phrase Lookup Popover pinned above dock */
+    /* Anchored Word & Phrase Popover right beside the tapped word */
     .word-popup {
-      position: fixed; left: 12px; right: 12px;
-      bottom: calc(env(safe-area-inset-bottom) + 106px);
-      max-width: 832px; margin: 0 auto;
-      background: var(--card); border: 1.5px solid var(--primary);
-      border-radius: 14px; padding: 10px 12px;
-      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.18);
-      z-index: 60;
-      display: flex; flex-direction: column; gap: 4px;
+      position: fixed;
+      left: 12px;
+      top: 12px;
+      width: min(310px, calc(100vw - 20px));
+      background: var(--card);
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      padding: 8px 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .word-popup::after {
+      content: "";
+      position: absolute;
+      left: var(--arrow-x, 50%);
+      width: 10px;
+      height: 10px;
+      background: var(--card);
+      border-right: 1.5px solid var(--primary);
+      border-bottom: 1.5px solid var(--primary);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .word-popup.above::after {
+      bottom: -6px;
+    }
+    .word-popup.below::after {
+      top: -6px;
+      transform: translateX(-50%) rotate(225deg);
     }
     .word-popup-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 6px;
     }
-    .word-popup-en { font-size: 16px; font-weight: 800; color: var(--primary); }
-    .word-popup-zh { font-size: 14px; font-weight: 600; color: var(--text); }
+    .word-popup-en { font-size: 15px; font-weight: 800; color: var(--primary); }
+    .word-popup-zh { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
     .word-popup-phrase {
-      font-size: 13px; color: var(--amber); font-weight: 600;
-      background: var(--amber-soft); padding: 4px 8px; border-radius: 8px;
+      font-size: 12.5px; color: var(--amber); font-weight: 600;
+      background: var(--amber-soft); padding: 4px 7px; border-radius: 7px; line-height: 1.35;
     }
     .popup-close {
+      flex: 0 0 auto;
       border: none; background: var(--card-sub); color: var(--muted);
-      border-radius: 8px; width: 26px; height: 26px; font-size: 15px; cursor: pointer;
+      border-radius: 7px; width: 22px; height: 22px; font-size: 14px; line-height: 22px; cursor: pointer;
     }
 
     /* Slot Picker Bottom Sheet */
@@ -696,7 +720,42 @@
       statusText.textContent = "已停止朗读。";
     }
 
-    function showWordMeaning(wordText, sentenceRaw) {
+    function positionWordPopup(targetEl) {
+      if (!targetEl) return;
+      const rect = targetEl.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      wordPopup.classList.remove("hidden");
+      const popRect = wordPopup.getBoundingClientRect();
+      const popW = popRect.width;
+      const popH = popRect.height;
+
+      const wordCenterX = rect.left + rect.width / 2;
+      let left = wordCenterX - popW / 2;
+      left = Math.max(10, Math.min(vw - popW - 10, left));
+
+      const spaceAbove = rect.top;
+      const spaceBelow = vh - rect.bottom - 110;
+      let top;
+      let place = "above";
+      if (spaceAbove >= popH + 14 || spaceAbove >= spaceBelow) {
+        top = Math.max(8, rect.top - popH - 10);
+        place = "above";
+      } else {
+        top = Math.min(vh - popH - 115, rect.bottom + 10);
+        place = "below";
+      }
+
+      wordPopup.style.left = left + "px";
+      wordPopup.style.top = top + "px";
+      wordPopup.classList.toggle("above", place === "above");
+      wordPopup.classList.toggle("below", place === "below");
+      const arrowX = Math.max(16, Math.min(popW - 16, wordCenterX - left));
+      wordPopup.style.setProperty("--arrow-x", arrowX + "px");
+    }
+
+    function showWordMeaning(wordEl, sentenceRaw) {
+      const wordText = wordEl.textContent;
       const key = wordText.toLowerCase();
       const zh = WORD_ZH[key] || "（模板高频词）";
       popupWord.textContent = wordText;
@@ -712,15 +771,26 @@
         }
       }
       if (matchedPhrase) {
-        popupPhrase.textContent = `词组搭配：${matchedPhrase[0]} ＝ ${matchedPhrase[1]}`;
+        popupPhrase.textContent = `词组：${matchedPhrase[0]} ＝ ${matchedPhrase[1]}`;
         popupPhrase.classList.remove("hidden");
       } else {
         popupPhrase.classList.add("hidden");
       }
-      wordPopup.classList.remove("hidden");
+      positionWordPopup(wordEl);
     }
 
-    popupClose.addEventListener("click", () => wordPopup.classList.add("hidden"));
+    popupClose.addEventListener("click", (e) => {
+      e.stopPropagation();
+      wordPopup.classList.add("hidden");
+    });
+    document.addEventListener("click", (e) => {
+      if (!wordPopup.classList.contains("hidden") && !e.target.closest(".word-popup") && !e.target.closest(".word-tok")) {
+        wordPopup.classList.add("hidden");
+      }
+    });
+    window.addEventListener("scroll", () => {
+      if (!wordPopup.classList.contains("hidden")) wordPopup.classList.add("hidden");
+    }, { passive: true });
 
     function resolveSlotBankKey(slotLabel) {
       if (/好处/.test(slotLabel)) return "benefit";
@@ -1032,12 +1102,12 @@
             saveMemorized();
           });
 
-          // Tap ANY English word -> speak word + show Chinese translation & phrase collocation!
+          // Tap ANY English word -> speak word + show anchored bubble right beside the word!
           card.querySelectorAll(".word-tok").forEach(wEl => {
             wEl.addEventListener("click", (e) => {
               e.stopPropagation();
               isQueueRunning = false;
-              showWordMeaning(wEl.textContent, card.dataset.rawEn);
+              showWordMeaning(wEl, card.dataset.rawEn);
               playWordSequence([wEl], card, null, false);
             });
           });
