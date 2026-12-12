@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-  <title>英二作文必背</title>
+  <title>MBA作文必背 · 英二+管综</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="英二作文" />
+  <meta name="apple-mobile-web-app-title" content="作文必背" />
   <meta name="theme-color" content="#2563eb" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -52,22 +52,34 @@
     .app-wrap {
       max-width: 860px;
       margin: 0 auto;
-      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 152px);
+      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 156px);
     }
     .top-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       margin-bottom: 10px;
     }
-    .app-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+    .app-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
     .progress-pill {
       font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
       background: var(--success-soft); color: var(--success); white-space: nowrap;
+    }
+    .subject-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 4px; margin-bottom: 10px;
+    }
+    .subj-btn {
+      border: none; background: transparent; color: var(--muted);
+      border-radius: 10px; padding: 9px 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .subj-btn.active {
+      background: var(--primary); color: var(--primary-fg);
     }
     .offline-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       font-size: 12px; color: var(--muted);
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px 12px; margin-bottom: 12px;
+      border-radius: 12px; padding: 7px 12px; margin-bottom: 10px;
     }
     .offline-bar.ready { border-color: var(--success); color: var(--success); }
     .tabs {
@@ -111,17 +123,18 @@
       border-radius: 10px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .done-btn.checked { background: var(--success-soft); border-color: var(--success); color: var(--success); }
-    .en-text {
-      margin: 0 0 8px; font-size: 17px; line-height: 1.72; font-weight: 600; color: var(--text);
+    .main-text {
+      margin: 0 0 8px; font-size: 16.5px; line-height: 1.75; font-weight: 600; color: var(--text);
+      white-space: pre-line;
     }
-    .en-hidden .en-text { filter: blur(7px); transition: filter 160ms ease; }
-    .en-hidden .sentence-card.revealed .en-text { filter: none; }
-    .zh-text { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+    .text-hidden .main-text { filter: blur(7px); transition: filter 160ms ease; }
+    .text-hidden .sentence-card.revealed .main-text { filter: none; }
+    .zh-text { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
     .tip-text { margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--primary); }
     .slot {
       display: inline-block; padding: 0 6px; border-radius: 6px;
       border: 1px dashed var(--primary); color: var(--primary);
-      font-size: 0.88em; font-weight: 700; margin: 0 1px;
+      font-size: 0.9em; font-weight: 700; margin: 0 1px;
     }
     .word-tok {
       display: inline-block; padding: 1px 2px; border-radius: 6px; cursor: pointer;
@@ -143,47 +156,53 @@
     }
     .chip.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
     .chip.danger { color: #dc2626; border-color: rgba(220, 38, 38, 0.35); }
+    .hidden { display: none !important; }
     .status-line { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   </style>
 </head>
 <body>
   <div class="app-wrap">
     <div class="top-bar">
-      <h1 class="app-title">英二作文必背</h1>
-      <span id="progressPill" class="progress-pill">已背 0 句</span>
+      <h1 class="app-title">MBA 作文必背</h1>
+      <span id="progressPill" class="progress-pill">已背 0 条</span>
+    </div>
+
+    <div class="subject-switch">
+      <button id="subjEnBtn" class="subj-btn active" type="button">英语二作文（25分）</button>
+      <button id="subjGzBtn" class="subj-btn" type="button">管综两篇作文（65分）</button>
     </div>
 
     <div id="offlineBar" class="offline-bar">
-      <span id="offlineText">正在准备离线语音包（411 条 Ava 真人声）…</span>
+      <span id="offlineText">正在离线缓存全套中英真人语音…</span>
       <button id="cacheBtn" class="chip" type="button">离线缓存</button>
     </div>
 
-    <nav class="tabs" id="tabBar">
-      <button data-tab="big-template" class="tab-btn active">大作文 10句</button>
-      <button data-tab="big-samples" class="tab-btn">整篇成品</button>
-      <button data-tab="small-template" class="tab-btn">小作文 3套</button>
-      <button data-tab="vocab" class="tab-btn">万能填词包</button>
-    </nav>
+    <nav class="tabs" id="tabBar"></nav>
 
     <main id="contentArea"></main>
   </div>
 
   <div class="dock">
     <div class="dock-inner">
-      <div class="status-line" id="statusText">点 ▶ 句逐词真人慢读 · 点任意单词单独听发音</div>
+      <div class="status-line" id="statusText">点 ▶ 听真人语音 · 点任意英文单词单独听发音</div>
       <div class="dock-row">
         <div class="dock-group">
           <button id="playAllBtn" class="chip active">▶ 连读本页</button>
           <button id="stopBtn" class="chip danger">⏹ 停止</button>
           <button id="modeBtn" class="chip active">逐词慢读</button>
           <button id="loopBtn" class="chip">循环</button>
-          <button id="hideBtn" class="chip">遮英文</button>
+          <button id="hideBtn" class="chip">遮原文</button>
         </div>
         <div class="dock-group" id="pauseGroup">
           <button data-pause="220" class="chip pause-btn">0.2s</button>
           <button data-pause="450" class="chip pause-btn active">0.45s</button>
           <button data-pause="750" class="chip pause-btn">0.75s</button>
           <button data-pause="1100" class="chip pause-btn">1.1s</button>
+        </div>
+        <div class="dock-group hidden" id="cnRateGroup">
+          <button data-cnrate="0.82" class="chip cnrate-btn">0.8x 慢</button>
+          <button data-cnrate="0.95" class="chip cnrate-btn active">1.0x 适中</button>
+          <button data-cnrate="1.12" class="chip cnrate-btn">1.15x 略快</button>
         </div>
       </div>
     </div>
@@ -422,6 +441,23 @@
     const SENT_MANIFEST = {"The chart above vividly illustrates the findings of a survey regarding this topic.": "audio/sents/s_000.mp3", "As is clearly revealed, what ranks first is the top option, with a striking figure of fifty percent.": "audio/sents/s_001.mp3", "Closely following it are the second and third options, standing at thirty percent and fifteen percent respectively, whereas the lowest figure goes to the last option, at a mere five percent.": "audio/sents/s_002.mp3", "Multiple underlying factors contribute to this noteworthy phenomenon.": "audio/sents/s_003.mp3", "In the first place, fueled by steadily rising living standards, people have grown increasingly aware of the vital role of this practice in modern life.": "audio/sents/s_004.mp3", "Furthermore, breakthroughs in technology, coupled with stronger public support, have rendered this practice far more accessible and convenient than ever before.": "audio/sents/s_005.mp3", "Equally important is that the appeal of this option lies in clear tangible benefits, which directly empower people to stay healthy and relieve stress.": "audio/sents/s_006.mp3", "From my perspective, this represents an encouraging trend that merits our sustained attention.": "audio/sents/s_007.mp3", "To maximize its positive impact, it is imperative that the government and communities provide better services and guidance, while individuals take a more proactive part.": "audio/sents/s_008.mp3", "Only through such joint efforts can our society embrace a healthier and more prosperous future.": "audio/sents/s_009.mp3", "The chart above vividly illustrates the evolution of this trend from twenty twelve to twenty twenty-one.": "audio/sents/s_010.mp3", "As is clearly revealed, the figure for health literacy experienced a steady climb from eight point eight percent in twenty twelve to twenty-five point four percent in twenty twenty-one.": "audio/sents/s_011.mp3", "Overall, this upward momentum grew all the more pronounced in the later years.": "audio/sents/s_012.mp3", "Meanwhile, the figure for rural areas also witnessed a marked rise, advancing from ten percent to thirty percent over the same span.": "audio/sents/s_013.mp3", "The chart above vividly illustrates the findings of a survey regarding students' main gains from a labor practice course. As is clearly revealed, what ranks first is learning relevant knowledge, with a striking figure of ninety-one point three percent. Closely following it are improving hands-on skills and feeling relaxed, standing at eighty-four point eight percent and fifty-four point four percent respectively, whereas the lowest figure goes to enhancing teamwork, at a mere thirty-two point six percent.": "audio/sents/s_014.mp3", "Multiple underlying factors contribute to this noteworthy phenomenon. In the first place, fueled by steadily rising living standards, people have grown increasingly aware of the vital role of labor practice in modern life. Furthermore, breakthroughs in technology, coupled with stronger public support, have rendered practical courses far more accessible and convenient than ever before. Equally important is that the appeal of learning relevant knowledge lies in clear tangible benefits, which directly empower people to gain practical skills and broaden their horizons.": "audio/sents/s_015.mp3", "From my perspective, this represents an encouraging trend that merits our sustained attention. To maximize its positive impact, it is imperative that schools and teachers provide better services and guidance, while individuals take a more proactive part. Only through such joint efforts can our society embrace a healthier and more prosperous future.": "audio/sents/s_016.mp3", "The chart above vividly illustrates the evolution of the health literacy level of Chinese residents from twenty twelve to twenty twenty-one. As is clearly revealed, the figure for health literacy experienced a steady climb from eight point eight percent in twenty twelve to twenty-five point four percent in twenty twenty-one. Overall, this upward momentum grew all the more pronounced in the later years.": "audio/sents/s_017.mp3", "Multiple underlying factors contribute to this noteworthy phenomenon. In the first place, fueled by steadily rising living standards, people have grown increasingly aware of the vital role of health knowledge in modern life. Furthermore, breakthroughs in technology, coupled with stronger public support, have rendered health education far more accessible and convenient than ever before. Equally important is that the appeal of health education lies in clear tangible benefits, which directly empower people to stay healthy and relieve stress.": "audio/sents/s_018.mp3", "From my perspective, this represents an encouraging trend that merits our sustained attention. To maximize its positive impact, it is imperative that the government and communities provide better services and guidance, while individuals take a more proactive part. Only through such joint efforts can our society embrace a healthier and more prosperous future.": "audio/sents/s_019.mp3", "I hope this email finds you well.": "audio/sents/s_020.mp3", "I am writing to tell you about the campus food festival and sincerely invite you to join us.": "audio/sents/s_021.mp3", "The event is scheduled for next Saturday at the school hall.": "audio/sents/s_022.mp3", "It will feature traditional Chinese food, giving everyone a wonderful chance to learn about Chinese culture.": "audio/sents/s_023.mp3", "What makes it special is that you can experience hands-on activities.": "audio/sents/s_024.mp3", "We would be delighted if you could attend, as your presence will surely make the event more memorable.": "audio/sents/s_025.mp3", "I am looking forward to your early reply.": "audio/sents/s_026.mp3", "Knowing that you need some advice on which exhibition to visit, I am writing to share my suggestions with you.": "audio/sents/s_027.mp3", "In my opinion, visiting the robot exhibition is the best choice.": "audio/sents/s_028.mp3", "For one thing, it matches your interest and offers rich hands-on experience.": "audio/sents/s_029.mp3", "For another, it is very convenient and can help you save time and learn more.": "audio/sents/s_030.mp3", "In addition, you might also consider arriving early to avoid crowds, which will make your experience even better.": "audio/sents/s_031.mp3", "I sincerely hope my suggestions will be helpful to you.": "audio/sents/s_032.mp3", "Thank you so much for sharing your travel video with me.": "audio/sents/s_033.mp3", "I am writing to share my thoughts and ask a few questions about your trip.": "audio/sents/s_034.mp3", "What impressed me most was the lively night market, which showed the warmth of local life.": "audio/sents/s_035.mp3", "We plan to start next Monday: first, we will take photos of the old houses, and then we will interview local residents.": "audio/sents/s_036.mp3", "Could you please tell me which city you liked best and whether you have any suggestions?": "audio/sents/s_037.mp3", "Any details or advice from you would be greatly appreciated.": "audio/sents/s_038.mp3", "I am writing to sincerely apologize that I will not be able to visit you next week due to an urgent meeting.": "audio/sents/s_039.mp3", "Would it be possible to reschedule it to next Friday? I am truly sorry for any inconvenience this may cause.": "audio/sents/s_040.mp3", "stay healthy and relieve stress": "audio/sents/s_041.mp3", "save time and improve efficiency": "audio/sents/s_042.mp3", "gain practical skills and broaden their horizons": "audio/sents/s_043.mp3", "the government and communities, or schools and parents": "audio/sents/s_044.mp3", "traditional Chinese culture and local food": "audio/sents/s_045.mp3", "experience hands-on activities, or make new friends": "audio/sents/s_046.mp3", "arriving early to avoid crowds, or checking the weather in advance": "audio/sents/s_047.mp3", "an urgent meeting, or an unexpected schedule change": "audio/sents/s_048.mp3"};
     const WORD_MANIFEST = {"2012": "audio/words/w_0000_2012.mp3", "2021": "audio/words/w_0001_2021.mp3", "25.4%": "audio/words/w_0002_25_4_.mp3", "32.6%": "audio/words/w_0003_32_6_.mp3", "54.4%": "audio/words/w_0004_54_4_.mp3", "8.8%": "audio/words/w_0005_8_8_.mp3", "84.8%": "audio/words/w_0006_84_8_.mp3", "91.3%": "audio/words/w_0007_91_3_.mp3", "a": "audio/words/w_0008_a.mp3", "able": "audio/words/w_0009_able.mp3", "about": "audio/words/w_0010_about.mp3", "above": "audio/words/w_0011_above.mp3", "accessible": "audio/words/w_0012_accessible.mp3", "activities": "audio/words/w_0013_activities.mp3", "addition": "audio/words/w_0014_addition.mp3", "advance": "audio/words/w_0015_advance.mp3", "advancing": "audio/words/w_0016_advancing.mp3", "advice": "audio/words/w_0017_advice.mp3", "all": "audio/words/w_0018_all.mp3", "also": "audio/words/w_0019_also.mp3", "am": "audio/words/w_0020_am.mp3", "an": "audio/words/w_0021_an.mp3", "and": "audio/words/w_0022_and.mp3", "another": "audio/words/w_0023_another.mp3", "any": "audio/words/w_0024_any.mp3", "apologize": "audio/words/w_0025_apologize.mp3", "appeal": "audio/words/w_0026_appeal.mp3", "appreciated": "audio/words/w_0027_appreciated.mp3", "are": "audio/words/w_0028_are.mp3", "areas": "audio/words/w_0029_areas.mp3", "arriving": "audio/words/w_0030_arriving.mp3", "as": "audio/words/w_0031_as.mp3", "ask": "audio/words/w_0032_ask.mp3", "at": "audio/words/w_0033_at.mp3", "attend": "audio/words/w_0034_attend.mp3", "attention": "audio/words/w_0035_attention.mp3", "avoid": "audio/words/w_0036_avoid.mp3", "aware": "audio/words/w_0037_aware.mp3", "be": "audio/words/w_0038_be.mp3", "before": "audio/words/w_0039_before.mp3", "benefits": "audio/words/w_0040_benefits.mp3", "best": "audio/words/w_0041_best.mp3", "better": "audio/words/w_0042_better.mp3", "breakthroughs": "audio/words/w_0043_breakthroughs.mp3", "broaden": "audio/words/w_0044_broaden.mp3", "by": "audio/words/w_0045_by.mp3", "campus": "audio/words/w_0046_campus.mp3", "can": "audio/words/w_0047_can.mp3", "cause": "audio/words/w_0048_cause.mp3", "chance": "audio/words/w_0049_chance.mp3", "change": "audio/words/w_0050_change.mp3", "chart": "audio/words/w_0051_chart.mp3", "checking": "audio/words/w_0052_checking.mp3", "chinese": "audio/words/w_0053_chinese.mp3", "choice": "audio/words/w_0054_choice.mp3", "city": "audio/words/w_0055_city.mp3", "clear": "audio/words/w_0056_clear.mp3", "clearly": "audio/words/w_0057_clearly.mp3", "climb": "audio/words/w_0058_climb.mp3", "closely": "audio/words/w_0059_closely.mp3", "communities": "audio/words/w_0060_communities.mp3", "consider": "audio/words/w_0061_consider.mp3", "contribute": "audio/words/w_0062_contribute.mp3", "convenient": "audio/words/w_0063_convenient.mp3", "could": "audio/words/w_0064_could.mp3", "coupled": "audio/words/w_0065_coupled.mp3", "course": "audio/words/w_0066_course.mp3", "courses": "audio/words/w_0067_courses.mp3", "crowds": "audio/words/w_0068_crowds.mp3", "culture": "audio/words/w_0069_culture.mp3", "delighted": "audio/words/w_0070_delighted.mp3", "details": "audio/words/w_0071_details.mp3", "directly": "audio/words/w_0072_directly.mp3", "due": "audio/words/w_0073_due.mp3", "early": "audio/words/w_0074_early.mp3", "education": "audio/words/w_0075_education.mp3", "efficiency": "audio/words/w_0076_efficiency.mp3", "efforts": "audio/words/w_0077_efforts.mp3", "eight": "audio/words/w_0078_eight.mp3", "eighty-four": "audio/words/w_0079_eighty-four.mp3", "email": "audio/words/w_0080_email.mp3", "embrace": "audio/words/w_0081_embrace.mp3", "empower": "audio/words/w_0082_empower.mp3", "encouraging": "audio/words/w_0083_encouraging.mp3", "enhancing": "audio/words/w_0084_enhancing.mp3", "equally": "audio/words/w_0085_equally.mp3", "even": "audio/words/w_0086_even.mp3", "event": "audio/words/w_0087_event.mp3", "ever": "audio/words/w_0088_ever.mp3", "everyone": "audio/words/w_0089_everyone.mp3", "evolution": "audio/words/w_0090_evolution.mp3", "exhibition": "audio/words/w_0091_exhibition.mp3", "experience": "audio/words/w_0092_experience.mp3", "experienced": "audio/words/w_0093_experienced.mp3", "factors": "audio/words/w_0094_factors.mp3", "far": "audio/words/w_0095_far.mp3", "feature": "audio/words/w_0096_feature.mp3", "feeling": "audio/words/w_0097_feeling.mp3", "festival": "audio/words/w_0098_festival.mp3", "few": "audio/words/w_0099_few.mp3", "fifteen": "audio/words/w_0100_fifteen.mp3", "fifty": "audio/words/w_0101_fifty.mp3", "fifty-four": "audio/words/w_0102_fifty-four.mp3", "figure": "audio/words/w_0103_figure.mp3", "findings": "audio/words/w_0104_findings.mp3", "finds": "audio/words/w_0105_finds.mp3", "first": "audio/words/w_0106_first.mp3", "five": "audio/words/w_0107_five.mp3", "following": "audio/words/w_0108_following.mp3", "food": "audio/words/w_0109_food.mp3", "for": "audio/words/w_0110_for.mp3", "forward": "audio/words/w_0111_forward.mp3", "four": "audio/words/w_0112_four.mp3", "friday": "audio/words/w_0113_friday.mp3", "friends": "audio/words/w_0114_friends.mp3", "from": "audio/words/w_0115_from.mp3", "fueled": "audio/words/w_0116_fueled.mp3", "furthermore": "audio/words/w_0117_furthermore.mp3", "future": "audio/words/w_0118_future.mp3", "gain": "audio/words/w_0119_gain.mp3", "gains": "audio/words/w_0120_gains.mp3", "giving": "audio/words/w_0121_giving.mp3", "goes": "audio/words/w_0122_goes.mp3", "government": "audio/words/w_0123_government.mp3", "greatly": "audio/words/w_0124_greatly.mp3", "grew": "audio/words/w_0125_grew.mp3", "grown": "audio/words/w_0126_grown.mp3", "guidance": "audio/words/w_0127_guidance.mp3", "hall": "audio/words/w_0128_hall.mp3", "hands-on": "audio/words/w_0129_hands-on.mp3", "have": "audio/words/w_0130_have.mp3", "health": "audio/words/w_0131_health.mp3", "healthier": "audio/words/w_0132_healthier.mp3", "healthy": "audio/words/w_0133_healthy.mp3", "help": "audio/words/w_0134_help.mp3", "helpful": "audio/words/w_0135_helpful.mp3", "hope": "audio/words/w_0136_hope.mp3", "horizons": "audio/words/w_0137_horizons.mp3", "houses": "audio/words/w_0138_houses.mp3", "i": "audio/words/w_0139_i.mp3", "if": "audio/words/w_0140_if.mp3", "illustrates": "audio/words/w_0141_illustrates.mp3", "impact": "audio/words/w_0142_impact.mp3", "imperative": "audio/words/w_0143_imperative.mp3", "important": "audio/words/w_0144_important.mp3", "impressed": "audio/words/w_0145_impressed.mp3", "improve": "audio/words/w_0146_improve.mp3", "improving": "audio/words/w_0147_improving.mp3", "in": "audio/words/w_0148_in.mp3", "inconvenience": "audio/words/w_0149_inconvenience.mp3", "increasingly": "audio/words/w_0150_increasingly.mp3", "individuals": "audio/words/w_0151_individuals.mp3", "interest": "audio/words/w_0152_interest.mp3", "interview": "audio/words/w_0153_interview.mp3", "invite": "audio/words/w_0154_invite.mp3", "is": "audio/words/w_0155_is.mp3", "it": "audio/words/w_0156_it.mp3", "its": "audio/words/w_0157_its.mp3", "join": "audio/words/w_0158_join.mp3", "joint": "audio/words/w_0159_joint.mp3", "knowing": "audio/words/w_0160_knowing.mp3", "knowledge": "audio/words/w_0161_knowledge.mp3", "labor": "audio/words/w_0162_labor.mp3", "last": "audio/words/w_0163_last.mp3", "later": "audio/words/w_0164_later.mp3", "learn": "audio/words/w_0165_learn.mp3", "learning": "audio/words/w_0166_learning.mp3", "level": "audio/words/w_0167_level.mp3", "lies": "audio/words/w_0168_lies.mp3", "life": "audio/words/w_0169_life.mp3", "liked": "audio/words/w_0170_liked.mp3", "literacy": "audio/words/w_0171_literacy.mp3", "lively": "audio/words/w_0172_lively.mp3", "living": "audio/words/w_0173_living.mp3", "local": "audio/words/w_0174_local.mp3", "looking": "audio/words/w_0175_looking.mp3", "lowest": "audio/words/w_0176_lowest.mp3", "main": "audio/words/w_0177_main.mp3", "make": "audio/words/w_0178_make.mp3", "makes": "audio/words/w_0179_makes.mp3", "marked": "audio/words/w_0180_marked.mp3", "market": "audio/words/w_0181_market.mp3", "matches": "audio/words/w_0182_matches.mp3", "maximize": "audio/words/w_0183_maximize.mp3", "may": "audio/words/w_0184_may.mp3", "me": "audio/words/w_0185_me.mp3", "meanwhile": "audio/words/w_0186_meanwhile.mp3", "meeting": "audio/words/w_0187_meeting.mp3", "memorable": "audio/words/w_0188_memorable.mp3", "mere": "audio/words/w_0189_mere.mp3", "merits": "audio/words/w_0190_merits.mp3", "might": "audio/words/w_0191_might.mp3", "modern": "audio/words/w_0192_modern.mp3", "momentum": "audio/words/w_0193_momentum.mp3", "monday": "audio/words/w_0194_monday.mp3", "more": "audio/words/w_0195_more.mp3", "most": "audio/words/w_0196_most.mp3", "much": "audio/words/w_0197_much.mp3", "multiple": "audio/words/w_0198_multiple.mp3", "my": "audio/words/w_0199_my.mp3", "need": "audio/words/w_0200_need.mp3", "new": "audio/words/w_0201_new.mp3", "next": "audio/words/w_0202_next.mp3", "night": "audio/words/w_0203_night.mp3", "ninety-one": "audio/words/w_0204_ninety-one.mp3", "not": "audio/words/w_0205_not.mp3", "noteworthy": "audio/words/w_0206_noteworthy.mp3", "of": "audio/words/w_0207_of.mp3", "offers": "audio/words/w_0208_offers.mp3", "old": "audio/words/w_0209_old.mp3", "on": "audio/words/w_0210_on.mp3", "one": "audio/words/w_0211_one.mp3", "only": "audio/words/w_0212_only.mp3", "opinion": "audio/words/w_0213_opinion.mp3", "option": "audio/words/w_0214_option.mp3", "options": "audio/words/w_0215_options.mp3", "or": "audio/words/w_0216_or.mp3", "our": "audio/words/w_0217_our.mp3", "over": "audio/words/w_0218_over.mp3", "overall": "audio/words/w_0219_overall.mp3", "parents": "audio/words/w_0220_parents.mp3", "part": "audio/words/w_0221_part.mp3", "people": "audio/words/w_0222_people.mp3", "percent": "audio/words/w_0223_percent.mp3", "perspective": "audio/words/w_0224_perspective.mp3", "phenomenon": "audio/words/w_0225_phenomenon.mp3", "photos": "audio/words/w_0226_photos.mp3", "place": "audio/words/w_0227_place.mp3", "plan": "audio/words/w_0228_plan.mp3", "please": "audio/words/w_0229_please.mp3", "point": "audio/words/w_0230_point.mp3", "positive": "audio/words/w_0231_positive.mp3", "possible": "audio/words/w_0232_possible.mp3", "practical": "audio/words/w_0233_practical.mp3", "practice": "audio/words/w_0234_practice.mp3", "presence": "audio/words/w_0235_presence.mp3", "proactive": "audio/words/w_0236_proactive.mp3", "pronounced": "audio/words/w_0237_pronounced.mp3", "prosperous": "audio/words/w_0238_prosperous.mp3", "provide": "audio/words/w_0239_provide.mp3", "public": "audio/words/w_0240_public.mp3", "questions": "audio/words/w_0241_questions.mp3", "ranks": "audio/words/w_0242_ranks.mp3", "regarding": "audio/words/w_0243_regarding.mp3", "relaxed": "audio/words/w_0244_relaxed.mp3", "relevant": "audio/words/w_0245_relevant.mp3", "relieve": "audio/words/w_0246_relieve.mp3", "rendered": "audio/words/w_0247_rendered.mp3", "reply": "audio/words/w_0248_reply.mp3", "represents": "audio/words/w_0249_represents.mp3", "reschedule": "audio/words/w_0250_reschedule.mp3", "residents": "audio/words/w_0251_residents.mp3", "respectively": "audio/words/w_0252_respectively.mp3", "revealed": "audio/words/w_0253_revealed.mp3", "rich": "audio/words/w_0254_rich.mp3", "rise": "audio/words/w_0255_rise.mp3", "rising": "audio/words/w_0256_rising.mp3", "robot": "audio/words/w_0257_robot.mp3", "role": "audio/words/w_0258_role.mp3", "rural": "audio/words/w_0259_rural.mp3", "same": "audio/words/w_0260_same.mp3", "saturday": "audio/words/w_0261_saturday.mp3", "save": "audio/words/w_0262_save.mp3", "schedule": "audio/words/w_0263_schedule.mp3", "scheduled": "audio/words/w_0264_scheduled.mp3", "school": "audio/words/w_0265_school.mp3", "schools": "audio/words/w_0266_schools.mp3", "second": "audio/words/w_0267_second.mp3", "services": "audio/words/w_0268_services.mp3", "share": "audio/words/w_0269_share.mp3", "sharing": "audio/words/w_0270_sharing.mp3", "showed": "audio/words/w_0271_showed.mp3", "sincerely": "audio/words/w_0272_sincerely.mp3", "six": "audio/words/w_0273_six.mp3", "skills": "audio/words/w_0274_skills.mp3", "so": "audio/words/w_0275_so.mp3", "society": "audio/words/w_0276_society.mp3", "some": "audio/words/w_0277_some.mp3", "sorry": "audio/words/w_0278_sorry.mp3", "span": "audio/words/w_0279_span.mp3", "special": "audio/words/w_0280_special.mp3", "standards": "audio/words/w_0281_standards.mp3", "standing": "audio/words/w_0282_standing.mp3", "start": "audio/words/w_0283_start.mp3", "stay": "audio/words/w_0284_stay.mp3", "steadily": "audio/words/w_0285_steadily.mp3", "steady": "audio/words/w_0286_steady.mp3", "stress": "audio/words/w_0287_stress.mp3", "striking": "audio/words/w_0288_striking.mp3", "stronger": "audio/words/w_0289_stronger.mp3", "students": "audio/words/w_0290_students.mp3", "such": "audio/words/w_0291_such.mp3", "suggestions": "audio/words/w_0292_suggestions.mp3", "support": "audio/words/w_0293_support.mp3", "surely": "audio/words/w_0294_surely.mp3", "survey": "audio/words/w_0295_survey.mp3", "sustained": "audio/words/w_0296_sustained.mp3", "take": "audio/words/w_0297_take.mp3", "tangible": "audio/words/w_0298_tangible.mp3", "teachers": "audio/words/w_0299_teachers.mp3", "teamwork": "audio/words/w_0300_teamwork.mp3", "technology": "audio/words/w_0301_technology.mp3", "tell": "audio/words/w_0302_tell.mp3", "ten": "audio/words/w_0303_ten.mp3", "than": "audio/words/w_0304_than.mp3", "thank": "audio/words/w_0305_thank.mp3", "that": "audio/words/w_0306_that.mp3", "the": "audio/words/w_0307_the.mp3", "their": "audio/words/w_0308_their.mp3", "then": "audio/words/w_0309_then.mp3", "thing": "audio/words/w_0310_thing.mp3", "third": "audio/words/w_0311_third.mp3", "thirty": "audio/words/w_0312_thirty.mp3", "thirty-two": "audio/words/w_0313_thirty-two.mp3", "this": "audio/words/w_0314_this.mp3", "thoughts": "audio/words/w_0315_thoughts.mp3", "three": "audio/words/w_0316_three.mp3", "through": "audio/words/w_0317_through.mp3", "time": "audio/words/w_0318_time.mp3", "to": "audio/words/w_0319_to.mp3", "top": "audio/words/w_0320_top.mp3", "topic": "audio/words/w_0321_topic.mp3", "traditional": "audio/words/w_0322_traditional.mp3", "travel": "audio/words/w_0323_travel.mp3", "trend": "audio/words/w_0324_trend.mp3", "trip": "audio/words/w_0325_trip.mp3", "truly": "audio/words/w_0326_truly.mp3", "twelve": "audio/words/w_0327_twelve.mp3", "twenty": "audio/words/w_0328_twenty.mp3", "twenty-five": "audio/words/w_0329_twenty-five.mp3", "twenty-one": "audio/words/w_0330_twenty-one.mp3", "underlying": "audio/words/w_0331_underlying.mp3", "unexpected": "audio/words/w_0332_unexpected.mp3", "upward": "audio/words/w_0333_upward.mp3", "urgent": "audio/words/w_0334_urgent.mp3", "us": "audio/words/w_0335_us.mp3", "very": "audio/words/w_0336_very.mp3", "video": "audio/words/w_0337_video.mp3", "visit": "audio/words/w_0338_visit.mp3", "visiting": "audio/words/w_0339_visiting.mp3", "vital": "audio/words/w_0340_vital.mp3", "vividly": "audio/words/w_0341_vividly.mp3", "warmth": "audio/words/w_0342_warmth.mp3", "was": "audio/words/w_0343_was.mp3", "we": "audio/words/w_0344_we.mp3", "weather": "audio/words/w_0345_weather.mp3", "week": "audio/words/w_0346_week.mp3", "well": "audio/words/w_0347_well.mp3", "what": "audio/words/w_0348_what.mp3", "whereas": "audio/words/w_0349_whereas.mp3", "whether": "audio/words/w_0350_whether.mp3", "which": "audio/words/w_0351_which.mp3", "while": "audio/words/w_0352_while.mp3", "will": "audio/words/w_0353_will.mp3", "with": "audio/words/w_0354_with.mp3", "witnessed": "audio/words/w_0355_witnessed.mp3", "wonderful": "audio/words/w_0356_wonderful.mp3", "would": "audio/words/w_0357_would.mp3", "writing": "audio/words/w_0358_writing.mp3", "years": "audio/words/w_0359_years.mp3", "you": "audio/words/w_0360_you.mp3", "your": "audio/words/w_0361_your.mp3"};
 
+    const CN_DATA = {"gz-lunxiao": [{"title": "论效固定首尾 + 4 段统一骨架（版面 3-6-6-6-6-3，600–650 字）", "items": [{"tag": "标题+开头", "en": "【标题】[总结论]吗？\n上述材料通过一系列论证，得出“[总结论]”的结论。然而，该论证过程存在多处逻辑漏洞，该结论难以令人信服，具体分析如下。", "speak": "标题写，总结论加吗？开头：上述材料通过一系列论证，得出某个结论。然而，该论证过程存在多处逻辑漏洞，该结论难以令人信服，具体分析如下。", "zh": "约 55 字，3 行。标题不超过 16 字，直接抄首段或尾段总结论加“吗？”。", "tip": "不写专业术语，语气客观克制"}, {"tag": "主体万能骨架", "en": "[首先/其次/再次/最后]，材料由“[原文前提 A]”推出“[原文结论 B]”，此推理未必成立。一方面，[套下面 6 句之一]；另一方面，[补一个现实反例或成本条件]。因此，仅凭“[前提 A]”难以必然得出“[结论 B]”，材料的结论也就失去了这一支撑。", "speak": "主体段公式：首先，材料由前提 A 推出结论 B，此推理未必成立。一方面，套用核心漏洞拆解句；另一方面，补充现实反例或成本条件。因此，仅凭前提 A 难以必然得出结论 B，材料的结论也就失去了这一支撑。", "zh": "每段 6 行约 120 字，顺着原文顺序写 4 段。引用原文压在一句话以内。", "tip": "引 → 断 → 因（两层） → 结"}, {"tag": "结尾", "en": "综上所述，材料在概念界定、条件推导等方面均存在明显缺陷，仅凭上述论证，难以得出“[总结论]”的结论。", "speak": "结尾：综上所述，材料在概念界定、条件推导等方面均存在明显缺陷，仅凭上述论证，难以得出该结论。", "zh": "约 50 字，3 行。只批评论证失效，不提出自己的对策主张。", "tip": "收口干脆，不跑偏成论说文"}]}, {"title": "6 句万能拆漏洞套词句（95% 论效真题通杀）", "items": [{"tag": "1. 条件不够", "en": "“[前提 A]”只是实现“[结论 B]”的必要条件之一，结果还取决于资金成本、管理水平、市场需求与执行力等诸多因素，仅有 A 远远不够。", "speak": "第一类，条件不够：前提 A 只是实现结论 B 的必要条件之一，结果还取决于资金成本、管理水平、市场需求与执行力等诸多因素，仅有 A 远远不够。", "zh": "最高频！几乎每篇必用 1–2 次（他因开关）。", "tip": "资金、成本、管理、市场需求、执行力"}, {"tag": "2. 绝对化", "en": "“必然/一定”的表述过于绝对，现实中一旦超出合理边界或成本失控，不仅难以带来预期收益，反而可能适得其反。", "speak": "第二类，绝对化：必然或一定的表述过于绝对，现实中一旦超出合理边界或成本失控，不仅难以带来预期收益，反而可能适得其反。", "zh": "见“必然、一定、势必、越…越…”直接套（极端开关）。", "tip": "过犹不及、成本失控"}, {"tag": "3. 概念偷换", "en": "“[概念 X]”与“[概念 Y]”内涵并不等同，前者侧重于[含义 1]，后者强调[含义 2]，材料将二者混为一谈，推理随之失效。", "speak": "第三类，概念偷换：概念 X 与概念 Y 内涵并不等同，前者侧重于含义一，后者强调含义二，材料将二者混为一谈，推理随之失效。", "zh": "前后关键词悄悄换词或范围扩大缩小时直接套。", "tip": "说清 X 和 Y 各自指什么"}, {"tag": "4. 以偏概全", "en": "“[小样本]”仅代表特定群体，其年龄、收入与习惯难以代表全体对象；何况口头表示愿意并不等于真实持续的行动。", "speak": "第四类，以偏概全：小样本仅代表特定群体，其年龄、收入与习惯难以代表全体对象；何况口头表示愿意并不等于真实持续的行动。", "zh": "见“一些人、某校调查、问卷表示愿意”直接套。", "tip": "样本窄 + 意愿不等于行动"}, {"tag": "5. 不当类比", "en": "“[对象 A]”与“[对象 B]”在核心属性、时代背景和约束条件上存在本质差异，个案的经验不可简单照搬。", "speak": "第五类，不当类比：对象 A 与对象 B 在核心属性、时代背景和约束条件上存在本质差异，个案的经验不可简单照搬。", "zh": "见“就像、如同、某人成功”或古今中外硬类比时直接套。", "tip": "核心属性、时代背景、约束条件不同"}, {"tag": "6. 因果/非此即彼", "en": "导致“[结果]”的可能另有其他原因，且实现目标也存在[其他路径]等多元选择，不采取 A 未必无法达成目标。", "speak": "第六类，因果不当或非此即彼：导致结果的可能另有其他原因，且实现目标也存在其他路径等多元选择，不采取 A 未必无法达成目标。", "zh": "见“只能、唯一、否则就”或单因归因时直接套。", "tip": "另有他因 + 多元路径"}]}], "gz-lunshuo": [{"title": "论说文 6 段直接套词默写模板（720–750 字，商管高分结构）", "items": [{"tag": "第1段 开头", "en": "上述材料讲述了[谁做了什么、结果怎样]的现象。这深刻启示我们：面对复杂多变的现实环境，[主体]唯有坚持[核心做法]，方能[核心好结果]，实现长远发展。", "speak": "第一段开头：上述材料讲述了某个现象。这深刻启示我们，面对复杂多变的现实环境，主体唯有坚持核心做法，方能实现核心好结果，实现长远发展。", "zh": "3 行约 75 字。标题写“[主体]应[核心做法]”（≤16 字，带材料原词）。", "tip": "故事材料用“这深刻启示我们”，避开“可见”"}, {"tag": "第2段 正方一", "en": "首先，[核心做法]有助于[主体]打破局限、提升核心竞争力。当下市场与技术环境变化极快，信息高度复杂，任何个人与组织的经验都难免存在盲区。坚持[核心做法]，能够[做法的直接作用，如：捕捉真实需求、整合优质资源]，从而帮助[主体]在激烈竞争中赢得主动。正如[套 5 大案例之一]。这一实践充分印证了[核心做法]对[好处一]的关键价值。", "speak": "第二段正方一：首先，核心做法有助于主体打破局限、提升核心竞争力。当下市场与技术环境变化极快，信息高度复杂，任何个人与组织的经验都难免存在盲区。坚持核心做法，能够及时捕捉真实需求、整合优质资源，从而帮助主体在激烈竞争中赢得主动。随后接一个三句话案例，最后补一句：这一实践充分印证了核心做法对提升竞争力的关键价值。", "zh": "8 行约 180 字。先铺“客观处境”，再推做法好处，最后嵌 1 个案例并回扣。", "tip": "真论证公式：客观处境 → 做法起作用 → 案例印证"}, {"tag": "第3段 正方二", "en": "其次，[核心做法]能够有效防范风险、筑牢长期发展的护城河。在资源有限的现实约束下，只顾眼前或凭惯性行事往往会埋下隐患。唯有落实[核心做法]，才能及时纠偏止损、赢得用户与团队的持久信任。反之，如果忽视[核心做法]，一味[反面做法，如：盲目跟风/闭门造车]，最终只会导致决策失误、信誉受损甚至被时代淘汰。由此可见，[核心做法]是[主体]行稳致远的根本保障。", "speak": "第三段正方二：其次，核心做法能够有效防范风险、筑牢长期发展的护城河。在资源有限的现实约束下，只顾眼前或凭惯性行事往往会埋下隐患。唯有落实核心做法，才能及时纠偏止损、赢得用户与团队的持久信任。反之，如果忽视核心做法，一味盲目跟风或闭门造车，最终只会导致决策失误、信誉受损甚至被时代淘汰。由此可见，核心做法是主体行稳致远的根本保障。", "zh": "8 行约 180 字。换到“风控/长远信任”层面，加一层反面后果厚实说理。", "tip": "正面护城河 + 反面后果 + 回扣论点"}, {"tag": "第4段 转折顾虑", "en": "然而，回归现实实践，许多[主体]却难以真正做到[核心做法]。深究其因，一方面，不少人担心[核心做法]短期投入大、见效慢，可能增加眼前的成本与不确定性；另一方面，受路径依赖与盲目自信影响，部分决策者习惯于固守过往经验，缺乏主动求变的动力。", "speak": "第四段转折顾虑：然而，回归现实实践，许多主体却难以真正做到核心做法。深究其因，一方面，不少人担心核心做法短期投入大、见效慢，可能增加眼前的成本与不确定性；另一方面，受路径依赖与盲目自信影响，部分决策者习惯于固守过往经验，缺乏主动求变的动力。", "zh": "4 行约 100 字。只挖现实阻力和反方顾虑，忍住先不给对策，最拉档次。", "tip": "反方三板斧：短期成本高 + 路径依赖 + 盲目自信"}, {"tag": "第5段 破解措施", "en": "那么，如何化解上述顾虑、让[核心做法]真正落地？对个人而言，应当保持开放心态与底线思维，主动跳出舒适区，在实践中持续复盘纠偏；对组织而言，需要建立制度化的反馈与激励机制，通过小规模试点控制短期风险，把长远投入转化为可持续的竞争优势；同时，也应把握好合理边界，避免因矫枉过正而走入极端。", "speak": "第五段破解措施：那么，如何化解上述顾虑、让核心做法真正落地？对个人而言，应当保持开放心态与底线思维，主动跳出舒适区，在实践中持续复盘纠偏；对组织而言，需要建立制度化的反馈与激励机制，通过小规模试点控制短期风险，把长远投入转化为可持续的竞争优势；同时，也应把握好合理边界，避免因矫枉过正而走入极端。", "zh": "6 行约 140 字。个人 + 组织（小规模试点/反馈机制）+ 把握边界，一一拆解上段顾虑。", "tip": "个人 + 组织 + 边界，考场零卡壳"}, {"tag": "第6段 结尾", "en": "总之，[核心做法]既是应对当下挑战的务实之举，更是赢得未来的长远之道。唯有坚持[核心做法]，[主体]方能穿越周期、行稳致远。", "speak": "第六段结尾：总之，核心做法既是应对当下挑战的务实之举，更是赢得未来的长远之道。唯有坚持核心做法，主体方能穿越周期、行稳致远。", "zh": "3 行约 55 字。干脆收口，不抛新话题。", "tip": "穿越周期、行稳致远"}]}], "gz-cases": [{"title": "5 个万能 3 句话案例（背这 5 个通杀 90% 论说文）", "items": [{"tag": "案例1 丰田安灯", "en": "丰田生产线上允许一线员工发现异常立即拉绳报警，必要时直接停线处理。这一机制将纠错权前置到问题发生现场，把缺陷拦在流入下道工序之前，造就了丰田享誉全球的品质口碑。", "speak": "案例一，丰田安灯：丰田生产线上允许一线员工发现异常立即拉绳报警，必要时直接停线处理。这一机制将纠错权前置到问题发生现场，把缺陷拦在流入下道工序之前，造就了丰田享誉全球的品质口碑。", "zh": "适用：听取异见、一线反馈、授权、及时纠错、重视专业判断。", "tip": "问题前置 + 及时纠错"}, {"tag": "案例2 新可乐", "en": "可口可乐曾仅凭盲测“更甜”就贸然撤换经典配方，忽视了老用户长期形成的情感习惯，结果遭到大规模抗议，79 天后被迫恢复原配方。可见决策必须兼顾数据与真实需求。", "speak": "案例二，新可乐换配方：可口可乐曾仅凭盲测更甜就贸然撤换经典配方，忽视了老用户长期形成的情感习惯，结果遭到大规模抗议，七十九天后被迫恢复原配方。可见决策必须兼顾数据与真实需求。", "zh": "适用：决策视角、数据局限、理解用户、盲目自信（反面案例）。", "tip": "反面例，套视角与真实需求"}, {"tag": "案例3 3M便利贴", "en": "3M 工程师最初研制的胶水黏性太弱，被视为失败产品；同事换个视角将其用于书签和办公留言，反而打造出风靡全球的便利贴。可见跳出固有框架往往能发现新的增长空间。", "speak": "案例三，三M便利贴：三M工程师最初研制的胶水黏性太弱，被视为失败产品；同事换个视角将其用于书签和办公留言，反而打造出风靡全球的便利贴。可见跳出固有框架往往能发现新的增长空间。", "zh": "适用：创新、发散思维、换视角、化弊为利。", "tip": "换场景 + 跳出固有框架"}, {"tag": "案例4 富国银行", "en": "富国银行曾将员工奖金与开户数量强绑定，导致大量员工为达标私开虚假账户，最终银行遭巨额罚款、百年信誉重创。可见忽视底线与长远价值的短视激励必然反噬组织。", "speak": "案例四，富国银行违规开户：富国银行曾将员工奖金与开户数量强绑定，导致大量员工为达标私开虚假账户，最终银行遭巨额罚款、百年信誉重创。可见忽视底线与长远价值的短视激励必然反噬组织。", "zh": "适用：单一指标弊端、职业底线、短视行为、组织信任（反面案例）。", "tip": "反面例，套短视与底线"}, {"tag": "案例5 北斗三步走", "en": "中国北斗系统按“中国—亚太—全球”三步稳步推进，每阶段先交付可用服务并积累经验，最终建成世界一流导航系统，展现了务实统筹与长期主义的力量。", "speak": "案例五，北斗分阶段建设：中国北斗系统按中国、亚太、全球三步稳步推进，每阶段先交付可用服务并积累经验，最终建成世界一流导航系统，展现了务实统筹与长期主义的力量。", "zh": "适用：长期主义、分步实施、小步试点、资源统筹、稳健发展。", "tip": "分步交付 + 长期主义"}]}, {"title": "商管高频加分词（顺手嵌进句子里）", "items": [{"tag": "正方高频词", "en": "核心竞争力、长期主义、护城河、差异化壁垒、用户黏性、口碑与公信力、高质量发展、行稳致远。", "speak": "正方高频词：核心竞争力、长期主义、护城河、差异化壁垒、用户黏性、口碑与公信力、高质量发展、行稳致远。", "zh": "写第 2、3、6 段时随手挑 2 个嵌进去。", "tip": "商管质感词"}, {"tag": "反方顾虑词", "en": "短期成本高、回报周期长、风险与不确定性、路径依赖、组织惯性、既得利益、盲目自信、效率折损。", "speak": "反方顾虑词：短期成本高、回报周期长、风险与不确定性、路径依赖、组织惯性、既得利益、盲目自信、效率折损。", "zh": "写第 4 段转折顾虑时直接套。", "tip": "拆现实阻力专用"}, {"tag": "措施落地词", "en": "底线思维、小规模试点、信息反馈机制、制度化评审、及时纠偏止损、把握合理边界、避免矫枉过正。", "speak": "措施落地词：底线思维、小规模试点、信息反馈机制、制度化评审、及时纠偏止损、把握合理边界、避免矫枉过正。", "zh": "写第 5 段措施落地时直接套。", "tip": "让对策具体不空泛"}]}]};
+    const CN_MANIFEST = {"标题写，总结论加吗？开头：上述材料通过一系列论证，得出某个结论。然而，该论证过程存在多处逻辑漏洞，该结论难以令人信服，具体分析如下。": "audio/cn/cn_00.mp3", "主体段公式：首先，材料由前提 A 推出结论 B，此推理未必成立。一方面，套用核心漏洞拆解句；另一方面，补充现实反例或成本条件。因此，仅凭前提 A 难以必然得出结论 B，材料的结论也就失去了这一支撑。": "audio/cn/cn_01.mp3", "结尾：综上所述，材料在概念界定、条件推导等方面均存在明显缺陷，仅凭上述论证，难以得出该结论。": "audio/cn/cn_02.mp3", "第一类，条件不够：前提 A 只是实现结论 B 的必要条件之一，结果还取决于资金成本、管理水平、市场需求与执行力等诸多因素，仅有 A 远远不够。": "audio/cn/cn_03.mp3", "第二类，绝对化：必然或一定的表述过于绝对，现实中一旦超出合理边界或成本失控，不仅难以带来预期收益，反而可能适得其反。": "audio/cn/cn_04.mp3", "第三类，概念偷换：概念 X 与概念 Y 内涵并不等同，前者侧重于含义一，后者强调含义二，材料将二者混为一谈，推理随之失效。": "audio/cn/cn_05.mp3", "第四类，以偏概全：小样本仅代表特定群体，其年龄、收入与习惯难以代表全体对象；何况口头表示愿意并不等于真实持续的行动。": "audio/cn/cn_06.mp3", "第五类，不当类比：对象 A 与对象 B 在核心属性、时代背景和约束条件上存在本质差异，个案的经验不可简单照搬。": "audio/cn/cn_07.mp3", "第六类，因果不当或非此即彼：导致结果的可能另有其他原因，且实现目标也存在其他路径等多元选择，不采取 A 未必无法达成目标。": "audio/cn/cn_08.mp3", "第一段开头：上述材料讲述了某个现象。这深刻启示我们，面对复杂多变的现实环境，主体唯有坚持核心做法，方能实现核心好结果，实现长远发展。": "audio/cn/cn_09.mp3", "第二段正方一：首先，核心做法有助于主体打破局限、提升核心竞争力。当下市场与技术环境变化极快，信息高度复杂，任何个人与组织的经验都难免存在盲区。坚持核心做法，能够及时捕捉真实需求、整合优质资源，从而帮助主体在激烈竞争中赢得主动。随后接一个三句话案例，最后补一句：这一实践充分印证了核心做法对提升竞争力的关键价值。": "audio/cn/cn_10.mp3", "第三段正方二：其次，核心做法能够有效防范风险、筑牢长期发展的护城河。在资源有限的现实约束下，只顾眼前或凭惯性行事往往会埋下隐患。唯有落实核心做法，才能及时纠偏止损、赢得用户与团队的持久信任。反之，如果忽视核心做法，一味盲目跟风或闭门造车，最终只会导致决策失误、信誉受损甚至被时代淘汰。由此可见，核心做法是主体行稳致远的根本保障。": "audio/cn/cn_11.mp3", "第四段转折顾虑：然而，回归现实实践，许多主体却难以真正做到核心做法。深究其因，一方面，不少人担心核心做法短期投入大、见效慢，可能增加眼前的成本与不确定性；另一方面，受路径依赖与盲目自信影响，部分决策者习惯于固守过往经验，缺乏主动求变的动力。": "audio/cn/cn_12.mp3", "第五段破解措施：那么，如何化解上述顾虑、让核心做法真正落地？对个人而言，应当保持开放心态与底线思维，主动跳出舒适区，在实践中持续复盘纠偏；对组织而言，需要建立制度化的反馈与激励机制，通过小规模试点控制短期风险，把长远投入转化为可持续的竞争优势；同时，也应把握好合理边界，避免因矫枉过正而走入极端。": "audio/cn/cn_13.mp3", "第六段结尾：总之，核心做法既是应对当下挑战的务实之举，更是赢得未来的长远之道。唯有坚持核心做法，主体方能穿越周期、行稳致远。": "audio/cn/cn_14.mp3", "案例一，丰田安灯：丰田生产线上允许一线员工发现异常立即拉绳报警，必要时直接停线处理。这一机制将纠错权前置到问题发生现场，把缺陷拦在流入下道工序之前，造就了丰田享誉全球的品质口碑。": "audio/cn/cn_15.mp3", "案例二，新可乐换配方：可口可乐曾仅凭盲测更甜就贸然撤换经典配方，忽视了老用户长期形成的情感习惯，结果遭到大规模抗议，七十九天后被迫恢复原配方。可见决策必须兼顾数据与真实需求。": "audio/cn/cn_16.mp3", "案例三，三M便利贴：三M工程师最初研制的胶水黏性太弱，被视为失败产品；同事换个视角将其用于书签和办公留言，反而打造出风靡全球的便利贴。可见跳出固有框架往往能发现新的增长空间。": "audio/cn/cn_17.mp3", "案例四，富国银行违规开户：富国银行曾将员工奖金与开户数量强绑定，导致大量员工为达标私开虚假账户，最终银行遭巨额罚款、百年信誉重创。可见忽视底线与长远价值的短视激励必然反噬组织。": "audio/cn/cn_18.mp3", "案例五，北斗分阶段建设：中国北斗系统按中国、亚太、全球三步稳步推进，每阶段先交付可用服务并积累经验，最终建成世界一流导航系统，展现了务实统筹与长期主义的力量。": "audio/cn/cn_19.mp3", "正方高频词：核心竞争力、长期主义、护城河、差异化壁垒、用户黏性、口碑与公信力、高质量发展、行稳致远。": "audio/cn/cn_20.mp3", "反方顾虑词：短期成本高、回报周期长、风险与不确定性、路径依赖、组织惯性、既得利益、盲目自信、效率折损。": "audio/cn/cn_21.mp3", "措施落地词：底线思维、小规模试点、信息反馈机制、制度化评审、及时纠偏止损、把握合理边界、避免矫枉过正。": "audio/cn/cn_22.mp3"};
+    const ALL_DATA = Object.assign({}, DATA, CN_DATA);
+
+    const SUBJECT_TABS = {
+      en: [
+        { key: "big-template", label: "大作文 10句" },
+        { key: "big-samples", label: "整篇成品" },
+        { key: "small-template", label: "小作文 3套" },
+        { key: "vocab", label: "万能填词包" }
+      ],
+      gz: [
+        { key: "gz-lunxiao", label: "论效模板（30分）" },
+        { key: "gz-lunshuo", label: "论说文6段（35分）" },
+        { key: "gz-cases", label: "5大案例+高频词" }
+      ]
+    };
 
     const STORAGE_KEY = "mba_eng2_memorized_v1";
     let memorized = new Set();
@@ -436,42 +472,45 @@
     }
 
     const contentArea = document.getElementById("contentArea");
+    const tabBar = document.getElementById("tabBar");
     const statusText = document.getElementById("statusText");
     const progressPill = document.getElementById("progressPill");
     const offlineBar = document.getElementById("offlineBar");
     const offlineText = document.getElementById("offlineText");
     const cacheBtn = document.getElementById("cacheBtn");
+    const subjEnBtn = document.getElementById("subjEnBtn");
+    const subjGzBtn = document.getElementById("subjGzBtn");
     const playAllBtn = document.getElementById("playAllBtn");
     const stopBtn = document.getElementById("stopBtn");
     const modeBtn = document.getElementById("modeBtn");
     const loopBtn = document.getElementById("loopBtn");
     const hideBtn = document.getElementById("hideBtn");
+    const pauseGroup = document.getElementById("pauseGroup");
+    const cnRateGroup = document.getElementById("cnRateGroup");
     const pauseBtns = Array.from(document.querySelectorAll(".pause-btn"));
+    const cnRateBtns = Array.from(document.querySelectorAll(".cnrate-btn"));
 
+    let currentSubject = "en"; // "en" | "gz"
     let currentTab = "big-template";
-    let readMode = "word";
+    let readMode = "word"; // "word" | "sentence" (for EN)
     let wordPauseMs = 450;
+    let cnRate = 0.95;
     let loopEnabled = false;
-    let hideEn = false;
+    let hideText = false;
     let activeCard = null;
     let activeWordEl = null;
     let stepTimer = null;
     let isQueueRunning = false;
     let sessionId = 0;
 
-    // Web Audio API engine (smooth, instant, zero iOS Safari sequential playback blocks!)
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
     let currentSource = null;
     const bufferCache = new Map();
 
     function ensureAudioCtx() {
-      if (!audioCtx && AudioCtx) {
-        audioCtx = new AudioCtx();
-      }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
+      if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
     }
 
@@ -581,7 +620,6 @@
         el.classList.add("word-active");
         statusText.textContent = "正在念：" + el.textContent;
 
-        // Preload next word while current plays
         if (i + 1 < wordEls.length) {
           const nextKey = (wordEls[i + 1].dataset.word || "").toLowerCase();
           if (WORD_MANIFEST[nextKey]) loadAudioBuffer(WORD_MANIFEST[nextKey]).catch(() => {});
@@ -595,21 +633,19 @@
           stepTimer = setTimeout(() => runIdx(i + 1), wordPauseMs + extra);
         };
 
-        if (rel) {
-          playRelAudio(rel, 0.94, mySession, nextStep);
-        } else {
-          nextStep();
-        }
+        if (rel) playRelAudio(rel, 0.94, mySession, nextStep);
+        else nextStep();
       };
 
       runIdx(0);
     }
 
-    function playSentence(card, onEndCb) {
+    function playClipCard(card, onEndCb) {
       ensureAudioCtx();
-      const rel = SENT_MANIFEST[card.dataset.speak];
+      const speakKey = card.dataset.speak;
+      const rel = currentSubject === "gz" ? CN_MANIFEST[speakKey] : SENT_MANIFEST[speakKey];
       if (!rel) {
-        playWordSequence(Array.from(card.querySelectorAll(".word-tok")), card, onEndCb, true);
+        if (onEndCb) onEndCb();
         return;
       }
       sessionId += 1;
@@ -619,39 +655,38 @@
       clearCardHighlight();
       activeCard = card;
       card.classList.add("speaking");
-      statusText.textContent = "整句真人朗读中…";
+      statusText.textContent = currentSubject === "gz" ? "晓晓中文真人朗读中…" : "Ava 英文整句朗读中…";
 
-      playRelAudio(rel, 0.94, mySession, () => {
+      const rate = currentSubject === "gz" ? cnRate : 0.94;
+      playRelAudio(rel, rate, mySession, () => {
         if (mySession !== sessionId) return;
         if (loopEnabled && !isQueueRunning) {
           stepTimer = setTimeout(() => {
-            if (mySession === sessionId) playSentence(card, onEndCb);
-          }, 700);
+            if (mySession === sessionId) playClipCard(card, onEndCb);
+          }, 750);
           return;
         }
         clearCardHighlight();
         if (onEndCb) {
           onEndCb();
         } else {
-          statusText.textContent = "整句朗读完成。";
+          statusText.textContent = "朗读完成。";
         }
       });
     }
 
     function playCard(card, onEndCb) {
-      if (readMode === "word") {
+      if (currentSubject === "en" && readMode === "word") {
         playWordSequence(Array.from(card.querySelectorAll(".word-tok")), card, onEndCb, true);
       } else {
-        playSentence(card, onEndCb);
+        playClipCard(card, onEndCb);
       }
     }
 
     function formatEnglishInteractive(str) {
       const segments = str.split(/(\[[^\]]+\])/g);
       return segments.map(seg => {
-        if (/^\[[^\]]+\]$/.test(seg)) {
-          return `<span class="slot">${seg}</span>`;
-        }
+        if (/^\[[^\]]+\]$/.test(seg)) return `<span class="slot">${seg}</span>`;
         return seg.replace(/(91\.3%|84\.8%|54\.4%|32\.6%|8\.8%|25\.4%|2012|2021|[A-Za-z]+(?:'[A-Za-z]+)?(?:-[A-Za-z]+)?)/g, (tok) => {
           const key = tok.toLowerCase();
           return `<span class="word-tok" data-word="${key}">${tok}</span>`;
@@ -659,24 +694,49 @@
       }).join("");
     }
 
+    function formatChineseWithSlots(str) {
+      return str.replace(/\[([^\]]+)\]/g, '<span class="slot">[$1]</span>');
+    }
+
     function updateProgressPill() {
-      const totalBig = 14;
-      let doneBig = 0;
-      for (let i = 0; i < totalBig; i++) {
-        if (memorized.has("big-template:" + i)) doneBig++;
-      }
-      progressPill.textContent = `已背 ${memorized.size} 条（大作文 ${doneBig}/14）`;
+      progressPill.textContent = `已背 ${memorized.size} 条`;
+    }
+
+    function switchSubject(subj) {
+      currentSubject = subj;
+      stopSpeech();
+      subjEnBtn.classList.toggle("active", subj === "en");
+      subjGzBtn.classList.toggle("active", subj === "gz");
+
+      const isEn = subj === "en";
+      modeBtn.classList.toggle("hidden", !isEn);
+      pauseGroup.classList.toggle("hidden", !isEn);
+      cnRateGroup.classList.toggle("hidden", isEn);
+      statusText.textContent = isEn
+        ? "英语二：点 ▶ 逐词慢读 · 点任意单词单独听 Ava 真人发音"
+        : "管综作文：点 ▶ 听晓晓中文真人慢读 · 点「遮原文」练默写";
+
+      tabBar.innerHTML = "";
+      SUBJECT_TABS[subj].forEach((t, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (idx === 0 ? " active" : "");
+        btn.dataset.tab = t.key;
+        btn.textContent = t.label;
+        btn.addEventListener("click", () => renderTab(t.key));
+        tabBar.appendChild(btn);
+      });
+      renderTab(SUBJECT_TABS[subj][0].key);
     }
 
     function renderTab(tabKey) {
       currentTab = tabKey;
       stopSpeech();
-      document.querySelectorAll(".tab-btn").forEach(btn => {
+      Array.from(tabBar.querySelectorAll(".tab-btn")).forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tabKey);
       });
 
       contentArea.innerHTML = "";
-      const sections = DATA[tabKey] || [];
+      const sections = ALL_DATA[tabKey] || [];
       let globalIdx = 0;
       sections.forEach(sec => {
         const secEl = document.createElement("section");
@@ -699,14 +759,18 @@
           card.className = "sentence-card" + (isDone ? " done" : "");
           card.dataset.speak = item.speak;
 
+          const bodyHtml = currentSubject === "en"
+            ? formatEnglishInteractive(item.en)
+            : formatChineseWithSlots(item.en);
+
           card.innerHTML = `
             <div class="card-top">
               <button type="button" class="play-btn">▶ ${item.tag}</button>
               <button type="button" class="done-btn ${isDone ? "checked" : ""}">${isDone ? "✓ 已背" : "标记已背"}</button>
             </div>
-            <p class="en-text">${formatEnglishInteractive(item.en)}</p>
+            <p class="main-text">${bodyHtml}</p>
             <p class="zh-text">${item.zh}</p>
-            ${item.tip ? `<p class="tip-text">提分点：${item.tip}</p>` : ""}
+            ${item.tip ? `<p class="tip-text">要点：${item.tip}</p>` : ""}
           `;
 
           card.querySelector(".play-btn").addEventListener("click", (e) => {
@@ -741,7 +805,7 @@
           });
 
           card.addEventListener("click", () => {
-            if (hideEn) card.classList.toggle("revealed");
+            if (hideText) card.classList.toggle("revealed");
           });
 
           list.appendChild(card);
@@ -753,12 +817,14 @@
       updateProgressPill();
     }
 
+    subjEnBtn.addEventListener("click", () => switchSubject("en"));
+    subjGzBtn.addEventListener("click", () => switchSubject("gz"));
+
     modeBtn.addEventListener("click", () => {
       stopSpeech();
       readMode = readMode === "word" ? "sentence" : "word";
       modeBtn.textContent = readMode === "word" ? "逐词慢读" : "整句连读";
-      document.getElementById("pauseGroup").style.opacity = readMode === "word" ? "1" : "0.4";
-      statusText.textContent = readMode === "word" ? "当前：逐词慢读（一词一顿）" : "当前：整句自然连读";
+      pauseGroup.style.opacity = readMode === "word" ? "1" : "0.4";
     });
 
     loopBtn.addEventListener("click", () => {
@@ -767,15 +833,22 @@
     });
 
     hideBtn.addEventListener("click", () => {
-      hideEn = !hideEn;
-      hideBtn.classList.toggle("active", hideEn);
-      document.body.classList.toggle("en-hidden", hideEn);
+      hideText = !hideText;
+      hideBtn.classList.toggle("active", hideText);
+      document.body.classList.toggle("text-hidden", hideText);
     });
 
     pauseBtns.forEach(btn => {
       btn.addEventListener("click", () => {
         wordPauseMs = parseInt(btn.dataset.pause, 10);
         pauseBtns.forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    cnRateBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        cnRate = parseFloat(btn.dataset.cnrate);
+        cnRateBtns.forEach(b => b.classList.toggle("active", b === btn));
       });
     });
 
@@ -802,26 +875,22 @@
       runNext(0);
     });
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => renderTab(btn.dataset.tab));
-    });
-
-    // Register Service Worker & trigger full offline audio caching
     const ALL_AUDIO_URLS = Array.from(new Set([
       ...Object.values(WORD_MANIFEST),
-      ...Object.values(SENT_MANIFEST)
+      ...Object.values(SENT_MANIFEST),
+      ...Object.values(CN_MANIFEST)
     ])).map(p => "./" + p);
 
     function triggerOfflineCache() {
       if (!("serviceWorker" in navigator)) {
-        offlineText.textContent = "当前环境在线朗读可用。";
+        offlineText.textContent = "在线真人语音已就绪。";
         cacheBtn.style.display = "none";
         return;
       }
       navigator.serviceWorker.ready.then((reg) => {
         const target = reg.active || navigator.serviceWorker.controller;
         if (target) {
-          offlineText.textContent = `正在离线缓存 0 / ${ALL_AUDIO_URLS.length} 条语音…`;
+          offlineText.textContent = `正在离线缓存 0 / ${ALL_AUDIO_URLS.length} 条中英语音…`;
           target.postMessage({ type: "CACHE_ALL_AUDIO", urls: ALL_AUDIO_URLS });
         }
       });
@@ -834,10 +903,10 @@
           if (d.type === "CACHE_PROGRESS") {
             if (d.done >= d.total) {
               offlineBar.classList.add("ready");
-              offlineText.textContent = `✓ 全部 ${d.total} 条真人语音已缓存到本机，断网可听`;
+              offlineText.textContent = `✓ 全部 ${d.total} 条中英真人语音已离线缓存，断网可听`;
               cacheBtn.textContent = "已离线 ✓";
             } else {
-              offlineText.textContent = `正在离线缓存 ${d.done} / ${d.total} 条语音…`;
+              offlineText.textContent = `正在离线缓存 ${d.done} / ${d.total} 条中英语音…`;
             }
           }
         });
@@ -848,7 +917,7 @@
     }
     cacheBtn.addEventListener("click", triggerOfflineCache);
 
-    renderTab("big-template");
+    switchSubject("en");
   </script>
 </body>
 </html>
