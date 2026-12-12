@@ -1,4 +1,4 @@
-const CACHE_NAME = "mba-writing-pwa-v2";
+const CACHE_NAME = "mba-sprint-pwa-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
