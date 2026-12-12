@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>英二作文必背</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="英二作文" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --card-sub: #f8fafd;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #526074;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --primary-fg: #ffffff;
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #151e31;
+        --card-sub: #1c273f;
+        --border: #28354f;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #60a5fa;
+        --primary-soft: rgba(96, 165, 250, 0.18);
+        --primary-fg: #0b1120;
+        --success: #4ade80;
+        --success-soft: rgba(74, 222, 128, 0.18);
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      font-size: 16px; line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+    .app-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 152px);
+    }
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .app-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+    .progress-pill {
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      background: var(--success-soft); color: var(--success); white-space: nowrap;
+    }
+    .offline-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted);
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 12px; margin-bottom: 12px;
+    }
+    .offline-bar.ready { border-color: var(--success); color: var(--success); }
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 12px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .section-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .section-title {
+      font-size: 14px; font-weight: 700; margin: 0 0 12px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border); color: var(--text);
+    }
+    .sentence-list { display: flex; flex-direction: column; gap: 10px; }
+    @media (min-width: 720px) {
+      .sentence-list.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    }
+    .sentence-card {
+      background: var(--card-sub); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 12px; transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .sentence-card.speaking { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+    .sentence-card.done { border-color: var(--success); }
+    .card-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+    }
+    .play-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--primary);
+      border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .play-btn:active { transform: scale(0.96); }
+    .done-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      border-radius: 10px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .done-btn.checked { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .en-text {
+      margin: 0 0 8px; font-size: 17px; line-height: 1.72; font-weight: 600; color: var(--text);
+    }
+    .en-hidden .en-text { filter: blur(7px); transition: filter 160ms ease; }
+    .en-hidden .sentence-card.revealed .en-text { filter: none; }
+    .zh-text { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+    .tip-text { margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--primary); }
+    .slot {
+      display: inline-block; padding: 0 6px; border-radius: 6px;
+      border: 1px dashed var(--primary); color: var(--primary);
+      font-size: 0.88em; font-weight: 700; margin: 0 1px;
+    }
+    .word-tok {
+      display: inline-block; padding: 1px 2px; border-radius: 6px; cursor: pointer;
+      transition: background-color 90ms ease, color 90ms ease;
+    }
+    .word-tok.word-active { background: var(--primary); color: var(--primary-fg); padding: 1px 5px; }
+    .dock {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: var(--card); border-top: 1px solid var(--border);
+      padding: 10px 14px calc(env(safe-area-inset-bottom) + 10px);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08); z-index: 50;
+    }
+    .dock-inner { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .dock-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .dock-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--border); background: var(--card-sub); color: var(--text);
+      border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .chip.danger { color: #dc2626; border-color: rgba(220, 38, 38, 0.35); }
+    .status-line { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="top-bar">
+      <h1 class="app-title">英二作文必背</h1>
+      <span id="progressPill" class="progress-pill">已背 0 句</span>
+    </div>
+
+    <div id="offlineBar" class="offline-bar">
+      <span id="offlineText">正在准备离线语音包（411 条 Ava 真人声）…</span>
+      <button id="cacheBtn" class="chip" type="button">离线缓存</button>
+    </div>
+
+    <nav class="tabs" id="tabBar">
+      <button data-tab="big-template" class="tab-btn active">大作文 10句</button>
+      <button data-tab="big-samples" class="tab-btn">整篇成品</button>
+      <button data-tab="small-template" class="tab-btn">小作文 3套</button>
+      <button data-tab="vocab" class="tab-btn">万能填词包</button>
+    </nav>
+
+    <main id="contentArea"></main>
+  </div>
+
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="status-line" id="statusText">点 ▶ 句逐词真人慢读 · 点任意单词单独听发音</div>
+      <div class="dock-row">
+        <div class="dock-group">
+          <button id="playAllBtn" class="chip active">▶ 连读本页</button>
+          <button id="stopBtn" class="chip danger">⏹ 停止</button>
+          <button id="modeBtn" class="chip active">逐词慢读</button>
+          <button id="loopBtn" class="chip">循环</button>
+          <button id="hideBtn" class="chip">遮英文</button>
+        </div>
+        <div class="dock-group" id="pauseGroup">
+          <button data-pause="220" class="chip pause-btn">0.2s</button>
+          <button data-pause="450" class="chip pause-btn active">0.45s</button>
+          <button data-pause="750" class="chip pause-btn">0.75s</button>
+          <button data-pause="1100" class="chip pause-btn">1.1s</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {
+      "big-template": [
+        {
+          title: "第一段 · 版本 A：静态图（柱状/饼图占比，近三年连考）",
+          items: [
+            {
+              tag: "句 1",
+              en: "The chart above vividly illustrates the findings of a survey regarding [主题].",
+              speak: "The chart above vividly illustrates the findings of a survey regarding this topic.",
+              zh: "上面的图表生动地展示了关于[主题]的调查发现。（表格把 chart 换 table）",
+              tip: "vividly illustrates / findings / regarding"
+            },
+            {
+              tag: "句 2",
+              en: "As is clearly revealed, what ranks first is [A], with a striking figure of [数字1]%.",
+              speak: "As is clearly revealed, what ranks first is the top option, with a striking figure of fifty percent.",
+              zh: "正如清晰揭示的那样，排在第一位的是[A]，数值高达令人瞩目的[数字1]%。",
+              tip: "主语从句 what ranks first is + striking figure"
+            },
+            {
+              tag: "句 3",
+              en: "Closely following it are [B] and [C], standing at [数字2]% and [数字3]% respectively, whereas the lowest figure goes to [D], at a mere [最小数字]%.",
+              speak: "Closely following it are the second and third options, standing at thirty percent and fifteen percent respectively, whereas the lowest figure goes to the last option, at a mere five percent.",
+              zh: "紧随其后的是[B]和[C]，分别达到[数字2]%和[数字3]%，而最低的数值属于[D]，区区[最小数字]%。",
+              tip: "倒装 Closely following it are + whereas + a mere"
+            }
+          ]
+        },
+        {
+          title: "第二段 · 万能析因段（静态图/动态图 100% 通用）",
+          items: [
+            {
+              tag: "句 4",
+              en: "Multiple underlying factors contribute to this noteworthy phenomenon.",
+              speak: "Multiple underlying factors contribute to this noteworthy phenomenon.",
+              zh: "多个深层因素促成了这一值得关注的现象。",
+              tip: "Multiple underlying factors / noteworthy"
+            },
+            {
+              tag: "句 5",
+              en: "In the first place, fueled by steadily rising living standards, people have grown increasingly aware of the vital role of [主题词] in modern life.",
+              speak: "In the first place, fueled by steadily rising living standards, people have grown increasingly aware of the vital role of this practice in modern life.",
+              zh: "首先，在生活水平稳步提高的推动下，人们越来越意识到[主题词]在现代生活中的关键作用。",
+              tip: "过去分词状语 fueled by + grown increasingly aware of"
+            },
+            {
+              tag: "句 6",
+              en: "Furthermore, breakthroughs in technology, coupled with stronger public support, have rendered [主题词] far more accessible and convenient than ever before.",
+              speak: "Furthermore, breakthroughs in technology, coupled with stronger public support, have rendered this practice far more accessible and convenient than ever before.",
+              zh: "此外，科技突破加上更有力的公共支持，使得[主题词]比以往更加易得且便捷。",
+              tip: "插入语 coupled with + 五档动词 rendered ... accessible"
+            },
+            {
+              tag: "句 7",
+              en: "Equally important is that the appeal of [第一名/主题词] lies in clear tangible benefits, which directly empower people to [具体好处].",
+              speak: "Equally important is that the appeal of this option lies in clear tangible benefits, which directly empower people to stay healthy and relieve stress.",
+              zh: "同样重要的是，[第一名/主题词]的吸引力在于其切实的益处，这些益处直接赋能人们去[具体好处]。",
+              tip: "表语倒装 Equally important is that + which 从句 + empower"
+            }
+          ]
+        },
+        {
+          title: "第三段 · 万能结尾段（静态图/动态图 100% 通用）",
+          items: [
+            {
+              tag: "句 8",
+              en: "From my perspective, this represents an encouraging trend that merits our sustained attention.",
+              speak: "From my perspective, this represents an encouraging trend that merits our sustained attention.",
+              zh: "在我看来，这代表了一个令人鼓舞、值得我们持续关注的趋势。",
+              tip: "From my perspective / merits our sustained attention"
+            },
+            {
+              tag: "句 9",
+              en: "To maximize its positive impact, it is imperative that [相关部门] provide better services and guidance, while individuals take a more proactive part.",
+              speak: "To maximize its positive impact, it is imperative that the government and communities provide better services and guidance, while individuals take a more proactive part.",
+              zh: "为了最大化其积极影响，[相关部门]亟需提供更好的服务和引导，个人也应更积极地参与其中。",
+              tip: "虚拟语气 it is imperative that + 动词原形（零主谓错误）"
+            },
+            {
+              tag: "句 10",
+              en: "Only through such joint efforts can our society embrace a healthier and more prosperous future.",
+              speak: "Only through such joint efforts can our society embrace a healthier and more prosperous future.",
+              zh: "唯有通过这样的共同努力，我们的社会才能迎来更健康、更繁荣的未来。",
+              tip: "部分倒装 Only through ... can + embrace + prosperous"
+            }
+          ]
+        },
+        {
+          title: "第一段 · 版本 B：动态图（折线/多年对比，有年份时替换版本 A）",
+          items: [
+            {
+              tag: "动 1",
+              en: "The chart above vividly illustrates the evolution of [主题] from [起始年] to [结束年].",
+              speak: "The chart above vividly illustrates the evolution of this trend from twenty twelve to twenty twenty-one.",
+              zh: "上面的图表生动地展示了从[起始年]年到[结束年]年[主题]的演变过程。",
+              tip: "vividly illustrates the evolution of"
+            },
+            {
+              tag: "动 2",
+              en: "As is clearly revealed, the figure for [变化项1] experienced a steady climb from [起点数字] in [起始年] to [终点数字] in [结束年].",
+              speak: "As is clearly revealed, the figure for health literacy experienced a steady climb from eight point eight percent in twenty twelve to twenty-five point four percent in twenty twenty-one.",
+              zh: "正如清晰揭示的那样，[变化项1]的数值从[起始年]年的[起点数字]稳步攀升至[结束年]年的[终点数字]。（下降换 steady decline；暴涨换 sharp surge）",
+              tip: "experienced a steady climb"
+            },
+            {
+              tag: "动 3A",
+              en: "Overall, this upward momentum grew all the more pronounced in the later years.",
+              speak: "Overall, this upward momentum grew all the more pronounced in the later years.",
+              zh: "（单组数据）总体而言，这一上升势头在后期变得愈发显著。（下降换 downward）",
+              tip: "upward momentum / all the more pronounced"
+            },
+            {
+              tag: "动 3B",
+              en: "Meanwhile, the figure for [变化项2] also witnessed a marked rise, advancing from [起点2] to [终点2] over the same span.",
+              speak: "Meanwhile, the figure for rural areas also witnessed a marked rise, advancing from ten percent to thirty percent over the same span.",
+              zh: "（两组对比）与此同时，[变化项2]的数值也见证了显著增长，同期从[起点2]推进至[终点2]。（下降换 drop / dropping）",
+              tip: "witnessed a marked rise / advancing from ... over the same span"
+            }
+          ]
+        }
+      ],
+      "big-samples": [
+        {
+          title: "整篇高分成品 1 · 2024 静态图（某高校劳动实践课学生主要收获）",
+          items: [
+            {
+              tag: "首段",
+              en: "The chart above vividly illustrates the findings of a survey regarding students' main gains from a labor practice course. As is clearly revealed, what ranks first is learning relevant knowledge, with a striking figure of 91.3%. Closely following it are improving hands-on skills and feeling relaxed, standing at 84.8% and 54.4% respectively, whereas the lowest figure goes to enhancing teamwork, at a mere 32.6%.",
+              speak: "The chart above vividly illustrates the findings of a survey regarding students' main gains from a labor practice course. As is clearly revealed, what ranks first is learning relevant knowledge, with a striking figure of ninety-one point three percent. Closely following it are improving hands-on skills and feeling relaxed, standing at eighty-four point eight percent and fifty-four point four percent respectively, whereas the lowest figure goes to enhancing teamwork, at a mere thirty-two point six percent.",
+              zh: "上面的图表生动地展示了关于学生从劳动实践课中获得的主要收获的调查发现。如图所示，排在第一位的是学习相关知识，高达 91.3%。紧随其后的是提升动手能力和感到心情舒畅，分别达到 84.8% 和 54.4%，而最低的数值属于增强合作能力，区区 32.6%。"
+            },
+            {
+              tag: "中段",
+              en: "Multiple underlying factors contribute to this noteworthy phenomenon. In the first place, fueled by steadily rising living standards, people have grown increasingly aware of the vital role of labor practice in modern life. Furthermore, breakthroughs in technology, coupled with stronger public support, have rendered practical courses far more accessible and convenient than ever before. Equally important is that the appeal of learning relevant knowledge lies in clear tangible benefits, which directly empower people to gain practical skills and broaden their horizons.",
+              speak: "Multiple underlying factors contribute to this noteworthy phenomenon. In the first place, fueled by steadily rising living standards, people have grown increasingly aware of the vital role of labor practice in modern life. Furthermore, breakthroughs in technology, coupled with stronger public support, have rendered practical courses far more accessible and convenient than ever before. Equally important is that the appeal of learning relevant knowledge lies in clear tangible benefits, which directly empower people to gain practical skills and broaden their horizons.",
+              zh: "多个深层因素促成了这一值得关注的现象。首先，在生活水平稳步提高的推动下，人们越来越意识到劳动实践在现代生活中的关键作用。此外，科技突破加上更有力的公共支持，使得实践课程比以往更加易得且便捷。同样重要的是，学习相关知识的吸引力在于其切实的益处，这些益处直接赋能人们获得实践技能并拓宽视野。"
+            },
+            {
+              tag: "末段",
+              en: "From my perspective, this represents an encouraging trend that merits our sustained attention. To maximize its positive impact, it is imperative that schools and teachers provide better services and guidance, while individuals take a more proactive part. Only through such joint efforts can our society embrace a healthier and more prosperous future.",
+              speak: "From my perspective, this represents an encouraging trend that merits our sustained attention. To maximize its positive impact, it is imperative that schools and teachers provide better services and guidance, while individuals take a more proactive part. Only through such joint efforts can our society embrace a healthier and more prosperous future.",
+              zh: "在我看来，这代表了一个令人鼓舞、值得我们持续关注的趋势。为了最大化其积极影响，学校和老师亟需提供更好的服务和引导，个人也应更积极地参与其中。唯有通过这样的共同努力，我们的社会才能迎来更健康、更繁荣的未来。"
+            }
+          ]
+        },
+        {
+          title: "整篇高分成品 2 · 2023 动态图（2012–2021 我国居民健康素养水平）",
+          items: [
+            {
+              tag: "首段",
+              en: "The chart above vividly illustrates the evolution of the health literacy level of Chinese residents from 2012 to 2021. As is clearly revealed, the figure for health literacy experienced a steady climb from 8.8% in 2012 to 25.4% in 2021. Overall, this upward momentum grew all the more pronounced in the later years.",
+              speak: "The chart above vividly illustrates the evolution of the health literacy level of Chinese residents from twenty twelve to twenty twenty-one. As is clearly revealed, the figure for health literacy experienced a steady climb from eight point eight percent in twenty twelve to twenty-five point four percent in twenty twenty-one. Overall, this upward momentum grew all the more pronounced in the later years.",
+              zh: "上面的图表生动地展示了从 2012 年到 2021 年我国居民健康素养水平的演变过程。如图所示，健康素养的数值从 2012 年的 8.8% 稳步攀升至 2021 年的 25.4%。总体而言，这一上升势头在后期变得愈发显著。"
+            },
+            {
+              tag: "中段",
+              en: "Multiple underlying factors contribute to this noteworthy phenomenon. In the first place, fueled by steadily rising living standards, people have grown increasingly aware of the vital role of health knowledge in modern life. Furthermore, breakthroughs in technology, coupled with stronger public support, have rendered health education far more accessible and convenient than ever before. Equally important is that the appeal of health education lies in clear tangible benefits, which directly empower people to stay healthy and relieve stress.",
+              speak: "Multiple underlying factors contribute to this noteworthy phenomenon. In the first place, fueled by steadily rising living standards, people have grown increasingly aware of the vital role of health knowledge in modern life. Furthermore, breakthroughs in technology, coupled with stronger public support, have rendered health education far more accessible and convenient than ever before. Equally important is that the appeal of health education lies in clear tangible benefits, which directly empower people to stay healthy and relieve stress.",
+              zh: "多个深层因素促成了这一值得关注的现象。首先，在生活水平稳步提高的推动下，人们越来越意识到健康知识在现代生活中的关键作用。此外，科技突破加上更有力的公共支持，使得健康教育比以往更加易得且便捷。同样重要的是，健康教育的吸引力在于其切实的益处，这些益处直接赋能人们保持健康并缓解压力。"
+            },
+            {
+              tag: "末段",
+              en: "From my perspective, this represents an encouraging trend that merits our sustained attention. To maximize its positive impact, it is imperative that the government and communities provide better services and guidance, while individuals take a more proactive part. Only through such joint efforts can our society embrace a healthier and more prosperous future.",
+              speak: "From my perspective, this represents an encouraging trend that merits our sustained attention. To maximize its positive impact, it is imperative that the government and communities provide better services and guidance, while individuals take a more proactive part. Only through such joint efforts can our society embrace a healthier and more prosperous future.",
+              zh: "在我看来，这代表了一个令人鼓舞、值得我们持续关注的趋势。为了最大化其积极影响，政府和社区亟需提供更好的服务和引导，个人也应更积极地参与其中。唯有通过这样的共同努力，我们的社会才能迎来更健康、更繁荣的未来。"
+            }
+          ]
+        }
+      ],
+      "small-template": [
+        {
+          title: "小作文模板 1：活动介绍 + 邀请 / 安排（十年考 6 次，最高频）",
+          items: [
+            { tag: "头", en: "I hope this email finds you well.", speak: "I hope this email finds you well.", zh: "希望你一切安好。（给教授换：I am Li Ming, a student from our university.）" },
+            { tag: "目的", en: "I am writing to tell you about [活动名称] and sincerely invite you to join us.", speak: "I am writing to tell you about the campus food festival and sincerely invite you to join us.", zh: "我写信是想向你介绍[活动名称]，并诚挚邀请你加入我们。" },
+            { tag: "时间地点", en: "The event is scheduled for [时间] at [地点].", speak: "The event is scheduled for next Saturday at the school hall.", zh: "该活动定于[时间]在[地点]举行。" },
+            { tag: "特色", en: "It will feature [核心内容], giving everyone a wonderful chance to [活动收获/体验].", speak: "It will feature traditional Chinese food, giving everyone a wonderful chance to learn about Chinese culture.", zh: "活动将以[核心内容]为特色，为大家提供绝佳的机会去[活动收获/体验]。" },
+            { tag: "亮点", en: "What makes it special is that you can [最大亮点/具体安排].", speak: "What makes it special is that you can experience hands-on activities.", zh: "特别之处在于你可以[最大亮点/具体安排]。" },
+            { tag: "收尾", en: "We would be delighted if you could attend, as your presence will surely make the event more memorable.", speak: "We would be delighted if you could attend, as your presence will surely make the event more memorable.", zh: "如果你能出席我们将非常高兴，因为你的到来一定会让活动更加难忘。" },
+            { tag: "末句", en: "I am looking forward to your early reply.", speak: "I am looking forward to your early reply.", zh: "期待你的早日回复。" }
+          ]
+        },
+        {
+          title: "小作文模板 2：建议 + 理由类",
+          items: [
+            { tag: "目的", en: "Knowing that you need some advice on [题目事项], I am writing to share my suggestions with you.", speak: "Knowing that you need some advice on which exhibition to visit, I am writing to share my suggestions with you.", zh: "得知你在[题目事项]方面需要一些建议，我写信是想与你分享我的想法。" },
+            { tag: "推荐", en: "In my opinion, [建议的做法/选项] is the best choice.", speak: "In my opinion, visiting the robot exhibition is the best choice.", zh: "在我看来，[建议的做法/选项]是最好的选择。" },
+            { tag: "理由1", en: "For one thing, it matches your interest and offers [理由1].", speak: "For one thing, it matches your interest and offers rich hands-on experience.", zh: "一方面，它符合你的兴趣，而且能提供[理由1]。" },
+            { tag: "理由2", en: "For another, it is very convenient and can help you [理由2].", speak: "For another, it is very convenient and can help you save time and learn more.", zh: "另一方面，它非常方便，能帮助你[理由2]。" },
+            { tag: "补充", en: "In addition, you might also consider [补充一条小建议], which will make your experience even better.", speak: "In addition, you might also consider arriving early to avoid crowds, which will make your experience even better.", zh: "此外，你也可以考虑[补充一条小建议]，这会让你的体验更好。" },
+            { tag: "收尾", en: "I sincerely hope my suggestions will be helpful to you.", speak: "I sincerely hope my suggestions will be helpful to you.", zh: "我衷心希望我的建议对你有所帮助。" }
+          ]
+        },
+        {
+          title: "小作文模板 3：感受回复 + 计划 / 询问（2024、2026 连考）",
+          items: [
+            { tag: "感谢", en: "Thank you so much for sharing [对方分享的内容] with me.", speak: "Thank you so much for sharing your travel video with me.", zh: "非常感谢你与我分享[对方分享的内容]。" },
+            { tag: "目的", en: "I am writing to share my thoughts and ask a few questions about [主题].", speak: "I am writing to share my thoughts and ask a few questions about your trip.", zh: "我写信是想分享我的感受，并就[主题]向你提几个问题。（写计划时 ask a few questions 换 tell you our plan）" },
+            { tag: "感受", en: "What impressed me most was [最打动你的细节], which showed [带来的感受].", speak: "What impressed me most was the lively night market, which showed the warmth of local life.", zh: "最打动我的是[最打动你的细节]，它展现了[带来的感受]。" },
+            { tag: "计划替换", en: "We plan to start [开始时间]: first, we will [第一步动作], and then we will [第二步动作].", speak: "We plan to start next Monday: first, we will take photos of the old houses, and then we will interview local residents.", zh: "（若考写计划，用本句替换上一句）我们计划在[开始时间]开始：首先我们会[第一步动作]，然后我们会[第二步动作]。" },
+            { tag: "询问", en: "Could you please tell me [具体问题1] and [具体问题2]?", speak: "Could you please tell me which city you liked best and whether you have any suggestions?", zh: "你能否告诉我[具体问题1]以及[具体问题2]？" },
+            { tag: "收尾", en: "Any details or advice from you would be greatly appreciated.", speak: "Any details or advice from you would be greatly appreciated.", zh: "非常感谢你提供的任何细节或建议。" }
+          ]
+        },
+        {
+          title: "应急 2 句：道歉 / 取消行程",
+          items: [
+            { tag: "道歉", en: "I am writing to sincerely apologize that I will not be able to [原定事项] due to [原因].", speak: "I am writing to sincerely apologize that I will not be able to visit you next week due to an urgent meeting.", zh: "我写信是想诚挚道歉，由于[原因]，我将无法[原定事项]。" },
+            { tag: "改期", en: "Would it be possible to reschedule it to [新时间]? I am truly sorry for any inconvenience this may cause.", speak: "Would it be possible to reschedule it to next Friday? I am truly sorry for any inconvenience this may cause.", zh: "能否将其改期到[新时间]？对于由此带来的任何不便，我深感抱歉。" }
+          ]
+        }
+      ],
+      "vocab": [
+        {
+          title: "万能填词包（点一下或划一下就能听发音）",
+          items: [
+            { tag: "大作文好处", en: "stay healthy and relieve stress", speak: "stay healthy and relieve stress", zh: "保持健康并缓解压力" },
+            { tag: "大作文好处", en: "save time and improve efficiency", speak: "save time and improve efficiency", zh: "节省时间并提高效率" },
+            { tag: "大作文好处", en: "gain practical skills and broaden their horizons", speak: "gain practical skills and broaden their horizons", zh: "获得实践技能并拓宽视野" },
+            { tag: "大作文主体", en: "the government and communities / schools and parents", speak: "the government and communities, or schools and parents", zh: "政府和社区 / 学校和家长" },
+            { tag: "小作文内容", en: "traditional Chinese culture and local food", speak: "traditional Chinese culture and local food", zh: "中国传统文化与地方美食" },
+            { tag: "小作文亮点", en: "experience hands-on activities / make new friends", speak: "experience hands-on activities, or make new friends", zh: "体验动手活动 / 结交新朋友" },
+            { tag: "小作文建议", en: "arriving early to avoid crowds / checking the weather in advance", speak: "arriving early to avoid crowds, or checking the weather in advance", zh: "早点到以避开人潮 / 提前查天气" },
+            { tag: "小作文道歉", en: "an urgent meeting / an unexpected schedule change", speak: "an urgent meeting, or an unexpected schedule change", zh: "一场紧急会议 / 临时的行程变动" }
+          ]
+        }
+      ]
+    };
+
+    const SENT_MANIFEST = {"The chart above vividly illustrates the findings of a survey regarding this topic.": "audio/sents/s_000.mp3", "As is clearly revealed, what ranks first is the top option, with a striking figure of fifty percent.": "audio/sents/s_001.mp3", "Closely following it are the second and third options, standing at thirty percent and fifteen percent respectively, whereas the lowest figure goes to the last option, at a mere five percent.": "audio/sents/s_002.mp3", "Multiple underlying factors contribute to this noteworthy phenomenon.": "audio/sents/s_003.mp3", "In the first place, fueled by steadily rising living standards, people have grown increasingly aware of the vital role of this practice in modern life.": "audio/sents/s_004.mp3", "Furthermore, breakthroughs in technology, coupled with stronger public support, have rendered this practice far more accessible and convenient than ever before.": "audio/sents/s_005.mp3", "Equally important is that the appeal of this option lies in clear tangible benefits, which directly empower people to stay healthy and relieve stress.": "audio/sents/s_006.mp3", "From my perspective, this represents an encouraging trend that merits our sustained attention.": "audio/sents/s_007.mp3", "To maximize its positive impact, it is imperative that the government and communities provide better services and guidance, while individuals take a more proactive part.": "audio/sents/s_008.mp3", "Only through such joint efforts can our society embrace a healthier and more prosperous future.": "audio/sents/s_009.mp3", "The chart above vividly illustrates the evolution of this trend from twenty twelve to twenty twenty-one.": "audio/sents/s_010.mp3", "As is clearly revealed, the figure for health literacy experienced a steady climb from eight point eight percent in twenty twelve to twenty-five point four percent in twenty twenty-one.": "audio/sents/s_011.mp3", "Overall, this upward momentum grew all the more pronounced in the later years.": "audio/sents/s_012.mp3", "Meanwhile, the figure for rural areas also witnessed a marked rise, advancing from ten percent to thirty percent over the same span.": "audio/sents/s_013.mp3", "The chart above vividly illustrates the findings of a survey regarding students' main gains from a labor practice course. As is clearly revealed, what ranks first is learning relevant knowledge, with a striking figure of ninety-one point three percent. Closely following it are improving hands-on skills and feeling relaxed, standing at eighty-four point eight percent and fifty-four point four percent respectively, whereas the lowest figure goes to enhancing teamwork, at a mere thirty-two point six percent.": "audio/sents/s_014.mp3", "Multiple underlying factors contribute to this noteworthy phenomenon. In the first place, fueled by steadily rising living standards, people have grown increasingly aware of the vital role of labor practice in modern life. Furthermore, breakthroughs in technology, coupled with stronger public support, have rendered practical courses far more accessible and convenient than ever before. Equally important is that the appeal of learning relevant knowledge lies in clear tangible benefits, which directly empower people to gain practical skills and broaden their horizons.": "audio/sents/s_015.mp3", "From my perspective, this represents an encouraging trend that merits our sustained attention. To maximize its positive impact, it is imperative that schools and teachers provide better services and guidance, while individuals take a more proactive part. Only through such joint efforts can our society embrace a healthier and more prosperous future.": "audio/sents/s_016.mp3", "The chart above vividly illustrates the evolution of the health literacy level of Chinese residents from twenty twelve to twenty twenty-one. As is clearly revealed, the figure for health literacy experienced a steady climb from eight point eight percent in twenty twelve to twenty-five point four percent in twenty twenty-one. Overall, this upward momentum grew all the more pronounced in the later years.": "audio/sents/s_017.mp3", "Multiple underlying factors contribute to this noteworthy phenomenon. In the first place, fueled by steadily rising living standards, people have grown increasingly aware of the vital role of health knowledge in modern life. Furthermore, breakthroughs in technology, coupled with stronger public support, have rendered health education far more accessible and convenient than ever before. Equally important is that the appeal of health education lies in clear tangible benefits, which directly empower people to stay healthy and relieve stress.": "audio/sents/s_018.mp3", "From my perspective, this represents an encouraging trend that merits our sustained attention. To maximize its positive impact, it is imperative that the government and communities provide better services and guidance, while individuals take a more proactive part. Only through such joint efforts can our society embrace a healthier and more prosperous future.": "audio/sents/s_019.mp3", "I hope this email finds you well.": "audio/sents/s_020.mp3", "I am writing to tell you about the campus food festival and sincerely invite you to join us.": "audio/sents/s_021.mp3", "The event is scheduled for next Saturday at the school hall.": "audio/sents/s_022.mp3", "It will feature traditional Chinese food, giving everyone a wonderful chance to learn about Chinese culture.": "audio/sents/s_023.mp3", "What makes it special is that you can experience hands-on activities.": "audio/sents/s_024.mp3", "We would be delighted if you could attend, as your presence will surely make the event more memorable.": "audio/sents/s_025.mp3", "I am looking forward to your early reply.": "audio/sents/s_026.mp3", "Knowing that you need some advice on which exhibition to visit, I am writing to share my suggestions with you.": "audio/sents/s_027.mp3", "In my opinion, visiting the robot exhibition is the best choice.": "audio/sents/s_028.mp3", "For one thing, it matches your interest and offers rich hands-on experience.": "audio/sents/s_029.mp3", "For another, it is very convenient and can help you save time and learn more.": "audio/sents/s_030.mp3", "In addition, you might also consider arriving early to avoid crowds, which will make your experience even better.": "audio/sents/s_031.mp3", "I sincerely hope my suggestions will be helpful to you.": "audio/sents/s_032.mp3", "Thank you so much for sharing your travel video with me.": "audio/sents/s_033.mp3", "I am writing to share my thoughts and ask a few questions about your trip.": "audio/sents/s_034.mp3", "What impressed me most was the lively night market, which showed the warmth of local life.": "audio/sents/s_035.mp3", "We plan to start next Monday: first, we will take photos of the old houses, and then we will interview local residents.": "audio/sents/s_036.mp3", "Could you please tell me which city you liked best and whether you have any suggestions?": "audio/sents/s_037.mp3", "Any details or advice from you would be greatly appreciated.": "audio/sents/s_038.mp3", "I am writing to sincerely apologize that I will not be able to visit you next week due to an urgent meeting.": "audio/sents/s_039.mp3", "Would it be possible to reschedule it to next Friday? I am truly sorry for any inconvenience this may cause.": "audio/sents/s_040.mp3", "stay healthy and relieve stress": "audio/sents/s_041.mp3", "save time and improve efficiency": "audio/sents/s_042.mp3", "gain practical skills and broaden their horizons": "audio/sents/s_043.mp3", "the government and communities, or schools and parents": "audio/sents/s_044.mp3", "traditional Chinese culture and local food": "audio/sents/s_045.mp3", "experience hands-on activities, or make new friends": "audio/sents/s_046.mp3", "arriving early to avoid crowds, or checking the weather in advance": "audio/sents/s_047.mp3", "an urgent meeting, or an unexpected schedule change": "audio/sents/s_048.mp3"};
+    const WORD_MANIFEST = {"2012": "audio/words/w_0000_2012.mp3", "2021": "audio/words/w_0001_2021.mp3", "25.4%": "audio/words/w_0002_25_4_.mp3", "32.6%": "audio/words/w_0003_32_6_.mp3", "54.4%": "audio/words/w_0004_54_4_.mp3", "8.8%": "audio/words/w_0005_8_8_.mp3", "84.8%": "audio/words/w_0006_84_8_.mp3", "91.3%": "audio/words/w_0007_91_3_.mp3", "a": "audio/words/w_0008_a.mp3", "able": "audio/words/w_0009_able.mp3", "about": "audio/words/w_0010_about.mp3", "above": "audio/words/w_0011_above.mp3", "accessible": "audio/words/w_0012_accessible.mp3", "activities": "audio/words/w_0013_activities.mp3", "addition": "audio/words/w_0014_addition.mp3", "advance": "audio/words/w_0015_advance.mp3", "advancing": "audio/words/w_0016_advancing.mp3", "advice": "audio/words/w_0017_advice.mp3", "all": "audio/words/w_0018_all.mp3", "also": "audio/words/w_0019_also.mp3", "am": "audio/words/w_0020_am.mp3", "an": "audio/words/w_0021_an.mp3", "and": "audio/words/w_0022_and.mp3", "another": "audio/words/w_0023_another.mp3", "any": "audio/words/w_0024_any.mp3", "apologize": "audio/words/w_0025_apologize.mp3", "appeal": "audio/words/w_0026_appeal.mp3", "appreciated": "audio/words/w_0027_appreciated.mp3", "are": "audio/words/w_0028_are.mp3", "areas": "audio/words/w_0029_areas.mp3", "arriving": "audio/words/w_0030_arriving.mp3", "as": "audio/words/w_0031_as.mp3", "ask": "audio/words/w_0032_ask.mp3", "at": "audio/words/w_0033_at.mp3", "attend": "audio/words/w_0034_attend.mp3", "attention": "audio/words/w_0035_attention.mp3", "avoid": "audio/words/w_0036_avoid.mp3", "aware": "audio/words/w_0037_aware.mp3", "be": "audio/words/w_0038_be.mp3", "before": "audio/words/w_0039_before.mp3", "benefits": "audio/words/w_0040_benefits.mp3", "best": "audio/words/w_0041_best.mp3", "better": "audio/words/w_0042_better.mp3", "breakthroughs": "audio/words/w_0043_breakthroughs.mp3", "broaden": "audio/words/w_0044_broaden.mp3", "by": "audio/words/w_0045_by.mp3", "campus": "audio/words/w_0046_campus.mp3", "can": "audio/words/w_0047_can.mp3", "cause": "audio/words/w_0048_cause.mp3", "chance": "audio/words/w_0049_chance.mp3", "change": "audio/words/w_0050_change.mp3", "chart": "audio/words/w_0051_chart.mp3", "checking": "audio/words/w_0052_checking.mp3", "chinese": "audio/words/w_0053_chinese.mp3", "choice": "audio/words/w_0054_choice.mp3", "city": "audio/words/w_0055_city.mp3", "clear": "audio/words/w_0056_clear.mp3", "clearly": "audio/words/w_0057_clearly.mp3", "climb": "audio/words/w_0058_climb.mp3", "closely": "audio/words/w_0059_closely.mp3", "communities": "audio/words/w_0060_communities.mp3", "consider": "audio/words/w_0061_consider.mp3", "contribute": "audio/words/w_0062_contribute.mp3", "convenient": "audio/words/w_0063_convenient.mp3", "could": "audio/words/w_0064_could.mp3", "coupled": "audio/words/w_0065_coupled.mp3", "course": "audio/words/w_0066_course.mp3", "courses": "audio/words/w_0067_courses.mp3", "crowds": "audio/words/w_0068_crowds.mp3", "culture": "audio/words/w_0069_culture.mp3", "delighted": "audio/words/w_0070_delighted.mp3", "details": "audio/words/w_0071_details.mp3", "directly": "audio/words/w_0072_directly.mp3", "due": "audio/words/w_0073_due.mp3", "early": "audio/words/w_0074_early.mp3", "education": "audio/words/w_0075_education.mp3", "efficiency": "audio/words/w_0076_efficiency.mp3", "efforts": "audio/words/w_0077_efforts.mp3", "eight": "audio/words/w_0078_eight.mp3", "eighty-four": "audio/words/w_0079_eighty-four.mp3", "email": "audio/words/w_0080_email.mp3", "embrace": "audio/words/w_0081_embrace.mp3", "empower": "audio/words/w_0082_empower.mp3", "encouraging": "audio/words/w_0083_encouraging.mp3", "enhancing": "audio/words/w_0084_enhancing.mp3", "equally": "audio/words/w_0085_equally.mp3", "even": "audio/words/w_0086_even.mp3", "event": "audio/words/w_0087_event.mp3", "ever": "audio/words/w_0088_ever.mp3", "everyone": "audio/words/w_0089_everyone.mp3", "evolution": "audio/words/w_0090_evolution.mp3", "exhibition": "audio/words/w_0091_exhibition.mp3", "experience": "audio/words/w_0092_experience.mp3", "experienced": "audio/words/w_0093_experienced.mp3", "factors": "audio/words/w_0094_factors.mp3", "far": "audio/words/w_0095_far.mp3", "feature": "audio/words/w_0096_feature.mp3", "feeling": "audio/words/w_0097_feeling.mp3", "festival": "audio/words/w_0098_festival.mp3", "few": "audio/words/w_0099_few.mp3", "fifteen": "audio/words/w_0100_fifteen.mp3", "fifty": "audio/words/w_0101_fifty.mp3", "fifty-four": "audio/words/w_0102_fifty-four.mp3", "figure": "audio/words/w_0103_figure.mp3", "findings": "audio/words/w_0104_findings.mp3", "finds": "audio/words/w_0105_finds.mp3", "first": "audio/words/w_0106_first.mp3", "five": "audio/words/w_0107_five.mp3", "following": "audio/words/w_0108_following.mp3", "food": "audio/words/w_0109_food.mp3", "for": "audio/words/w_0110_for.mp3", "forward": "audio/words/w_0111_forward.mp3", "four": "audio/words/w_0112_four.mp3", "friday": "audio/words/w_0113_friday.mp3", "friends": "audio/words/w_0114_friends.mp3", "from": "audio/words/w_0115_from.mp3", "fueled": "audio/words/w_0116_fueled.mp3", "furthermore": "audio/words/w_0117_furthermore.mp3", "future": "audio/words/w_0118_future.mp3", "gain": "audio/words/w_0119_gain.mp3", "gains": "audio/words/w_0120_gains.mp3", "giving": "audio/words/w_0121_giving.mp3", "goes": "audio/words/w_0122_goes.mp3", "government": "audio/words/w_0123_government.mp3", "greatly": "audio/words/w_0124_greatly.mp3", "grew": "audio/words/w_0125_grew.mp3", "grown": "audio/words/w_0126_grown.mp3", "guidance": "audio/words/w_0127_guidance.mp3", "hall": "audio/words/w_0128_hall.mp3", "hands-on": "audio/words/w_0129_hands-on.mp3", "have": "audio/words/w_0130_have.mp3", "health": "audio/words/w_0131_health.mp3", "healthier": "audio/words/w_0132_healthier.mp3", "healthy": "audio/words/w_0133_healthy.mp3", "help": "audio/words/w_0134_help.mp3", "helpful": "audio/words/w_0135_helpful.mp3", "hope": "audio/words/w_0136_hope.mp3", "horizons": "audio/words/w_0137_horizons.mp3", "houses": "audio/words/w_0138_houses.mp3", "i": "audio/words/w_0139_i.mp3", "if": "audio/words/w_0140_if.mp3", "illustrates": "audio/words/w_0141_illustrates.mp3", "impact": "audio/words/w_0142_impact.mp3", "imperative": "audio/words/w_0143_imperative.mp3", "important": "audio/words/w_0144_important.mp3", "impressed": "audio/words/w_0145_impressed.mp3", "improve": "audio/words/w_0146_improve.mp3", "improving": "audio/words/w_0147_improving.mp3", "in": "audio/words/w_0148_in.mp3", "inconvenience": "audio/words/w_0149_inconvenience.mp3", "increasingly": "audio/words/w_0150_increasingly.mp3", "individuals": "audio/words/w_0151_individuals.mp3", "interest": "audio/words/w_0152_interest.mp3", "interview": "audio/words/w_0153_interview.mp3", "invite": "audio/words/w_0154_invite.mp3", "is": "audio/words/w_0155_is.mp3", "it": "audio/words/w_0156_it.mp3", "its": "audio/words/w_0157_its.mp3", "join": "audio/words/w_0158_join.mp3", "joint": "audio/words/w_0159_joint.mp3", "knowing": "audio/words/w_0160_knowing.mp3", "knowledge": "audio/words/w_0161_knowledge.mp3", "labor": "audio/words/w_0162_labor.mp3", "last": "audio/words/w_0163_last.mp3", "later": "audio/words/w_0164_later.mp3", "learn": "audio/words/w_0165_learn.mp3", "learning": "audio/words/w_0166_learning.mp3", "level": "audio/words/w_0167_level.mp3", "lies": "audio/words/w_0168_lies.mp3", "life": "audio/words/w_0169_life.mp3", "liked": "audio/words/w_0170_liked.mp3", "literacy": "audio/words/w_0171_literacy.mp3", "lively": "audio/words/w_0172_lively.mp3", "living": "audio/words/w_0173_living.mp3", "local": "audio/words/w_0174_local.mp3", "looking": "audio/words/w_0175_looking.mp3", "lowest": "audio/words/w_0176_lowest.mp3", "main": "audio/words/w_0177_main.mp3", "make": "audio/words/w_0178_make.mp3", "makes": "audio/words/w_0179_makes.mp3", "marked": "audio/words/w_0180_marked.mp3", "market": "audio/words/w_0181_market.mp3", "matches": "audio/words/w_0182_matches.mp3", "maximize": "audio/words/w_0183_maximize.mp3", "may": "audio/words/w_0184_may.mp3", "me": "audio/words/w_0185_me.mp3", "meanwhile": "audio/words/w_0186_meanwhile.mp3", "meeting": "audio/words/w_0187_meeting.mp3", "memorable": "audio/words/w_0188_memorable.mp3", "mere": "audio/words/w_0189_mere.mp3", "merits": "audio/words/w_0190_merits.mp3", "might": "audio/words/w_0191_might.mp3", "modern": "audio/words/w_0192_modern.mp3", "momentum": "audio/words/w_0193_momentum.mp3", "monday": "audio/words/w_0194_monday.mp3", "more": "audio/words/w_0195_more.mp3", "most": "audio/words/w_0196_most.mp3", "much": "audio/words/w_0197_much.mp3", "multiple": "audio/words/w_0198_multiple.mp3", "my": "audio/words/w_0199_my.mp3", "need": "audio/words/w_0200_need.mp3", "new": "audio/words/w_0201_new.mp3", "next": "audio/words/w_0202_next.mp3", "night": "audio/words/w_0203_night.mp3", "ninety-one": "audio/words/w_0204_ninety-one.mp3", "not": "audio/words/w_0205_not.mp3", "noteworthy": "audio/words/w_0206_noteworthy.mp3", "of": "audio/words/w_0207_of.mp3", "offers": "audio/words/w_0208_offers.mp3", "old": "audio/words/w_0209_old.mp3", "on": "audio/words/w_0210_on.mp3", "one": "audio/words/w_0211_one.mp3", "only": "audio/words/w_0212_only.mp3", "opinion": "audio/words/w_0213_opinion.mp3", "option": "audio/words/w_0214_option.mp3", "options": "audio/words/w_0215_options.mp3", "or": "audio/words/w_0216_or.mp3", "our": "audio/words/w_0217_our.mp3", "over": "audio/words/w_0218_over.mp3", "overall": "audio/words/w_0219_overall.mp3", "parents": "audio/words/w_0220_parents.mp3", "part": "audio/words/w_0221_part.mp3", "people": "audio/words/w_0222_people.mp3", "percent": "audio/words/w_0223_percent.mp3", "perspective": "audio/words/w_0224_perspective.mp3", "phenomenon": "audio/words/w_0225_phenomenon.mp3", "photos": "audio/words/w_0226_photos.mp3", "place": "audio/words/w_0227_place.mp3", "plan": "audio/words/w_0228_plan.mp3", "please": "audio/words/w_0229_please.mp3", "point": "audio/words/w_0230_point.mp3", "positive": "audio/words/w_0231_positive.mp3", "possible": "audio/words/w_0232_possible.mp3", "practical": "audio/words/w_0233_practical.mp3", "practice": "audio/words/w_0234_practice.mp3", "presence": "audio/words/w_0235_presence.mp3", "proactive": "audio/words/w_0236_proactive.mp3", "pronounced": "audio/words/w_0237_pronounced.mp3", "prosperous": "audio/words/w_0238_prosperous.mp3", "provide": "audio/words/w_0239_provide.mp3", "public": "audio/words/w_0240_public.mp3", "questions": "audio/words/w_0241_questions.mp3", "ranks": "audio/words/w_0242_ranks.mp3", "regarding": "audio/words/w_0243_regarding.mp3", "relaxed": "audio/words/w_0244_relaxed.mp3", "relevant": "audio/words/w_0245_relevant.mp3", "relieve": "audio/words/w_0246_relieve.mp3", "rendered": "audio/words/w_0247_rendered.mp3", "reply": "audio/words/w_0248_reply.mp3", "represents": "audio/words/w_0249_represents.mp3", "reschedule": "audio/words/w_0250_reschedule.mp3", "residents": "audio/words/w_0251_residents.mp3", "respectively": "audio/words/w_0252_respectively.mp3", "revealed": "audio/words/w_0253_revealed.mp3", "rich": "audio/words/w_0254_rich.mp3", "rise": "audio/words/w_0255_rise.mp3", "rising": "audio/words/w_0256_rising.mp3", "robot": "audio/words/w_0257_robot.mp3", "role": "audio/words/w_0258_role.mp3", "rural": "audio/words/w_0259_rural.mp3", "same": "audio/words/w_0260_same.mp3", "saturday": "audio/words/w_0261_saturday.mp3", "save": "audio/words/w_0262_save.mp3", "schedule": "audio/words/w_0263_schedule.mp3", "scheduled": "audio/words/w_0264_scheduled.mp3", "school": "audio/words/w_0265_school.mp3", "schools": "audio/words/w_0266_schools.mp3", "second": "audio/words/w_0267_second.mp3", "services": "audio/words/w_0268_services.mp3", "share": "audio/words/w_0269_share.mp3", "sharing": "audio/words/w_0270_sharing.mp3", "showed": "audio/words/w_0271_showed.mp3", "sincerely": "audio/words/w_0272_sincerely.mp3", "six": "audio/words/w_0273_six.mp3", "skills": "audio/words/w_0274_skills.mp3", "so": "audio/words/w_0275_so.mp3", "society": "audio/words/w_0276_society.mp3", "some": "audio/words/w_0277_some.mp3", "sorry": "audio/words/w_0278_sorry.mp3", "span": "audio/words/w_0279_span.mp3", "special": "audio/words/w_0280_special.mp3", "standards": "audio/words/w_0281_standards.mp3", "standing": "audio/words/w_0282_standing.mp3", "start": "audio/words/w_0283_start.mp3", "stay": "audio/words/w_0284_stay.mp3", "steadily": "audio/words/w_0285_steadily.mp3", "steady": "audio/words/w_0286_steady.mp3", "stress": "audio/words/w_0287_stress.mp3", "striking": "audio/words/w_0288_striking.mp3", "stronger": "audio/words/w_0289_stronger.mp3", "students": "audio/words/w_0290_students.mp3", "such": "audio/words/w_0291_such.mp3", "suggestions": "audio/words/w_0292_suggestions.mp3", "support": "audio/words/w_0293_support.mp3", "surely": "audio/words/w_0294_surely.mp3", "survey": "audio/words/w_0295_survey.mp3", "sustained": "audio/words/w_0296_sustained.mp3", "take": "audio/words/w_0297_take.mp3", "tangible": "audio/words/w_0298_tangible.mp3", "teachers": "audio/words/w_0299_teachers.mp3", "teamwork": "audio/words/w_0300_teamwork.mp3", "technology": "audio/words/w_0301_technology.mp3", "tell": "audio/words/w_0302_tell.mp3", "ten": "audio/words/w_0303_ten.mp3", "than": "audio/words/w_0304_than.mp3", "thank": "audio/words/w_0305_thank.mp3", "that": "audio/words/w_0306_that.mp3", "the": "audio/words/w_0307_the.mp3", "their": "audio/words/w_0308_their.mp3", "then": "audio/words/w_0309_then.mp3", "thing": "audio/words/w_0310_thing.mp3", "third": "audio/words/w_0311_third.mp3", "thirty": "audio/words/w_0312_thirty.mp3", "thirty-two": "audio/words/w_0313_thirty-two.mp3", "this": "audio/words/w_0314_this.mp3", "thoughts": "audio/words/w_0315_thoughts.mp3", "three": "audio/words/w_0316_three.mp3", "through": "audio/words/w_0317_through.mp3", "time": "audio/words/w_0318_time.mp3", "to": "audio/words/w_0319_to.mp3", "top": "audio/words/w_0320_top.mp3", "topic": "audio/words/w_0321_topic.mp3", "traditional": "audio/words/w_0322_traditional.mp3", "travel": "audio/words/w_0323_travel.mp3", "trend": "audio/words/w_0324_trend.mp3", "trip": "audio/words/w_0325_trip.mp3", "truly": "audio/words/w_0326_truly.mp3", "twelve": "audio/words/w_0327_twelve.mp3", "twenty": "audio/words/w_0328_twenty.mp3", "twenty-five": "audio/words/w_0329_twenty-five.mp3", "twenty-one": "audio/words/w_0330_twenty-one.mp3", "underlying": "audio/words/w_0331_underlying.mp3", "unexpected": "audio/words/w_0332_unexpected.mp3", "upward": "audio/words/w_0333_upward.mp3", "urgent": "audio/words/w_0334_urgent.mp3", "us": "audio/words/w_0335_us.mp3", "very": "audio/words/w_0336_very.mp3", "video": "audio/words/w_0337_video.mp3", "visit": "audio/words/w_0338_visit.mp3", "visiting": "audio/words/w_0339_visiting.mp3", "vital": "audio/words/w_0340_vital.mp3", "vividly": "audio/words/w_0341_vividly.mp3", "warmth": "audio/words/w_0342_warmth.mp3", "was": "audio/words/w_0343_was.mp3", "we": "audio/words/w_0344_we.mp3", "weather": "audio/words/w_0345_weather.mp3", "week": "audio/words/w_0346_week.mp3", "well": "audio/words/w_0347_well.mp3", "what": "audio/words/w_0348_what.mp3", "whereas": "audio/words/w_0349_whereas.mp3", "whether": "audio/words/w_0350_whether.mp3", "which": "audio/words/w_0351_which.mp3", "while": "audio/words/w_0352_while.mp3", "will": "audio/words/w_0353_will.mp3", "with": "audio/words/w_0354_with.mp3", "witnessed": "audio/words/w_0355_witnessed.mp3", "wonderful": "audio/words/w_0356_wonderful.mp3", "would": "audio/words/w_0357_would.mp3", "writing": "audio/words/w_0358_writing.mp3", "years": "audio/words/w_0359_years.mp3", "you": "audio/words/w_0360_you.mp3", "your": "audio/words/w_0361_your.mp3"};
+
+
+    const STORAGE_KEY = "mba_eng2_memorized_v1";
+    let memorized = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (Array.isArray(saved)) memorized = new Set(saved);
+    } catch (e) {}
+
+    function saveMemorized() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(memorized))); } catch (e) {}
+      updateProgressPill();
+    }
+
+    const contentArea = document.getElementById("contentArea");
+    const statusText = document.getElementById("statusText");
+    const progressPill = document.getElementById("progressPill");
+    const offlineBar = document.getElementById("offlineBar");
+    const offlineText = document.getElementById("offlineText");
+    const cacheBtn = document.getElementById("cacheBtn");
+    const playAllBtn = document.getElementById("playAllBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const modeBtn = document.getElementById("modeBtn");
+    const loopBtn = document.getElementById("loopBtn");
+    const hideBtn = document.getElementById("hideBtn");
+    const pauseBtns = Array.from(document.querySelectorAll(".pause-btn"));
+
+    let currentTab = "big-template";
+    let readMode = "word";
+    let wordPauseMs = 450;
+    let loopEnabled = false;
+    let hideEn = false;
+    let activeCard = null;
+    let activeWordEl = null;
+    let stepTimer = null;
+    let isQueueRunning = false;
+    let sessionId = 0;
+
+    // Web Audio API engine (smooth, instant, zero iOS Safari sequential playback blocks!)
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let currentSource = null;
+    const bufferCache = new Map();
+
+    function ensureAudioCtx() {
+      if (!audioCtx && AudioCtx) {
+        audioCtx = new AudioCtx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    async function loadAudioBuffer(relPath) {
+      if (bufferCache.has(relPath)) return bufferCache.get(relPath);
+      const ctx = ensureAudioCtx();
+      const resp = await fetch("./" + relPath);
+      const arr = await resp.arrayBuffer();
+      const buf = await ctx.decodeAudioData(arr);
+      bufferCache.set(relPath, buf);
+      return buf;
+    }
+
+    function stopAudioSource() {
+      if (currentSource) {
+        try { currentSource.onended = null; currentSource.stop(); } catch (e) {}
+        currentSource = null;
+      }
+    }
+
+    async function playRelAudio(relPath, rate, mySession, onDone) {
+      if (mySession !== sessionId) return;
+      try {
+        const ctx = ensureAudioCtx();
+        const buf = await loadAudioBuffer(relPath);
+        if (mySession !== sessionId) return;
+        stopAudioSource();
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = rate;
+        src.connect(ctx.destination);
+        currentSource = src;
+        src.onended = () => {
+          if (currentSource === src) currentSource = null;
+          if (mySession === sessionId && onDone) onDone();
+        };
+        src.start(0);
+      } catch (e) {
+        if (mySession === sessionId && onDone) onDone();
+      }
+    }
+
+    function clearWordHighlight() {
+      if (activeWordEl) {
+        activeWordEl.classList.remove("word-active");
+        activeWordEl = null;
+      }
+    }
+
+    function clearCardHighlight() {
+      clearWordHighlight();
+      if (activeCard) {
+        activeCard.classList.remove("speaking");
+        activeCard = null;
+      }
+    }
+
+    function stopSpeech() {
+      sessionId += 1;
+      isQueueRunning = false;
+      clearTimeout(stepTimer);
+      stopAudioSource();
+      clearCardHighlight();
+      statusText.textContent = "已停止朗读。";
+    }
+
+    function playWordSequence(wordEls, cardEl, onEndCb, allowLoop) {
+      ensureAudioCtx();
+      if (!wordEls || !wordEls.length) {
+        if (onEndCb) onEndCb();
+        return;
+      }
+      sessionId += 1;
+      const mySession = sessionId;
+      clearTimeout(stepTimer);
+      stopAudioSource();
+      clearCardHighlight();
+
+      if (cardEl) {
+        activeCard = cardEl;
+        cardEl.classList.add("speaking");
+      }
+
+      const runIdx = (i) => {
+        if (mySession !== sessionId) return;
+        if (i >= wordEls.length) {
+          clearWordHighlight();
+          if (allowLoop && loopEnabled && cardEl && !isQueueRunning) {
+            stepTimer = setTimeout(() => {
+              if (mySession === sessionId) runIdx(0);
+            }, 800);
+            return;
+          }
+          clearCardHighlight();
+          if (onEndCb) {
+            onEndCb();
+          } else {
+            statusText.textContent = "逐词朗读完成。点任意单词可单独重听。";
+          }
+          return;
+        }
+        const el = wordEls[i];
+        const key = (el.dataset.word || "").toLowerCase();
+        const rel = WORD_MANIFEST[key];
+        clearWordHighlight();
+        activeWordEl = el;
+        el.classList.add("word-active");
+        statusText.textContent = "正在念：" + el.textContent;
+
+        // Preload next word while current plays
+        if (i + 1 < wordEls.length) {
+          const nextKey = (wordEls[i + 1].dataset.word || "").toLowerCase();
+          if (WORD_MANIFEST[nextKey]) loadAudioBuffer(WORD_MANIFEST[nextKey]).catch(() => {});
+        }
+
+        const nextStep = () => {
+          if (mySession !== sessionId) return;
+          const nextText = (el.nextSibling && el.nextSibling.nodeType === 3) ? el.nextSibling.textContent : "";
+          const hasPunct = /^[,;:.?!]/.test(nextText);
+          const extra = hasPunct ? Math.round(wordPauseMs * 0.55) : 0;
+          stepTimer = setTimeout(() => runIdx(i + 1), wordPauseMs + extra);
+        };
+
+        if (rel) {
+          playRelAudio(rel, 0.94, mySession, nextStep);
+        } else {
+          nextStep();
+        }
+      };
+
+      runIdx(0);
+    }
+
+    function playSentence(card, onEndCb) {
+      ensureAudioCtx();
+      const rel = SENT_MANIFEST[card.dataset.speak];
+      if (!rel) {
+        playWordSequence(Array.from(card.querySelectorAll(".word-tok")), card, onEndCb, true);
+        return;
+      }
+      sessionId += 1;
+      const mySession = sessionId;
+      clearTimeout(stepTimer);
+      stopAudioSource();
+      clearCardHighlight();
+      activeCard = card;
+      card.classList.add("speaking");
+      statusText.textContent = "整句真人朗读中…";
+
+      playRelAudio(rel, 0.94, mySession, () => {
+        if (mySession !== sessionId) return;
+        if (loopEnabled && !isQueueRunning) {
+          stepTimer = setTimeout(() => {
+            if (mySession === sessionId) playSentence(card, onEndCb);
+          }, 700);
+          return;
+        }
+        clearCardHighlight();
+        if (onEndCb) {
+          onEndCb();
+        } else {
+          statusText.textContent = "整句朗读完成。";
+        }
+      });
+    }
+
+    function playCard(card, onEndCb) {
+      if (readMode === "word") {
+        playWordSequence(Array.from(card.querySelectorAll(".word-tok")), card, onEndCb, true);
+      } else {
+        playSentence(card, onEndCb);
+      }
+    }
+
+    function formatEnglishInteractive(str) {
+      const segments = str.split(/(\[[^\]]+\])/g);
+      return segments.map(seg => {
+        if (/^\[[^\]]+\]$/.test(seg)) {
+          return `<span class="slot">${seg}</span>`;
+        }
+        return seg.replace(/(91\.3%|84\.8%|54\.4%|32\.6%|8\.8%|25\.4%|2012|2021|[A-Za-z]+(?:'[A-Za-z]+)?(?:-[A-Za-z]+)?)/g, (tok) => {
+          const key = tok.toLowerCase();
+          return `<span class="word-tok" data-word="${key}">${tok}</span>`;
+        });
+      }).join("");
+    }
+
+    function updateProgressPill() {
+      const totalBig = 14;
+      let doneBig = 0;
+      for (let i = 0; i < totalBig; i++) {
+        if (memorized.has("big-template:" + i)) doneBig++;
+      }
+      progressPill.textContent = `已背 ${memorized.size} 条（大作文 ${doneBig}/14）`;
+    }
+
+    function renderTab(tabKey) {
+      currentTab = tabKey;
+      stopSpeech();
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabKey);
+      });
+
+      contentArea.innerHTML = "";
+      const sections = DATA[tabKey] || [];
+      let globalIdx = 0;
+      sections.forEach(sec => {
+        const secEl = document.createElement("section");
+        secEl.className = "section-card";
+
+        const head = document.createElement("h2");
+        head.className = "section-title";
+        head.textContent = sec.title;
+        secEl.appendChild(head);
+
+        const list = document.createElement("div");
+        list.className = "sentence-list" + (tabKey === "vocab" ? " two-col" : "");
+
+        sec.items.forEach(item => {
+          const itemId = `${tabKey}:${globalIdx}`;
+          globalIdx += 1;
+          const isDone = memorized.has(itemId);
+
+          const card = document.createElement("div");
+          card.className = "sentence-card" + (isDone ? " done" : "");
+          card.dataset.speak = item.speak;
+
+          card.innerHTML = `
+            <div class="card-top">
+              <button type="button" class="play-btn">▶ ${item.tag}</button>
+              <button type="button" class="done-btn ${isDone ? "checked" : ""}">${isDone ? "✓ 已背" : "标记已背"}</button>
+            </div>
+            <p class="en-text">${formatEnglishInteractive(item.en)}</p>
+            <p class="zh-text">${item.zh}</p>
+            ${item.tip ? `<p class="tip-text">提分点：${item.tip}</p>` : ""}
+          `;
+
+          card.querySelector(".play-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            isQueueRunning = false;
+            playCard(card);
+          });
+
+          const doneBtn = card.querySelector(".done-btn");
+          doneBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (memorized.has(itemId)) {
+              memorized.delete(itemId);
+              card.classList.remove("done");
+              doneBtn.classList.remove("checked");
+              doneBtn.textContent = "标记已背";
+            } else {
+              memorized.add(itemId);
+              card.classList.add("done");
+              doneBtn.classList.add("checked");
+              doneBtn.textContent = "✓ 已背";
+            }
+            saveMemorized();
+          });
+
+          card.querySelectorAll(".word-tok").forEach(wEl => {
+            wEl.addEventListener("click", (e) => {
+              e.stopPropagation();
+              isQueueRunning = false;
+              playWordSequence([wEl], card, null, false);
+            });
+          });
+
+          card.addEventListener("click", () => {
+            if (hideEn) card.classList.toggle("revealed");
+          });
+
+          list.appendChild(card);
+        });
+
+        secEl.appendChild(list);
+        contentArea.appendChild(secEl);
+      });
+      updateProgressPill();
+    }
+
+    modeBtn.addEventListener("click", () => {
+      stopSpeech();
+      readMode = readMode === "word" ? "sentence" : "word";
+      modeBtn.textContent = readMode === "word" ? "逐词慢读" : "整句连读";
+      document.getElementById("pauseGroup").style.opacity = readMode === "word" ? "1" : "0.4";
+      statusText.textContent = readMode === "word" ? "当前：逐词慢读（一词一顿）" : "当前：整句自然连读";
+    });
+
+    loopBtn.addEventListener("click", () => {
+      loopEnabled = !loopEnabled;
+      loopBtn.classList.toggle("active", loopEnabled);
+    });
+
+    hideBtn.addEventListener("click", () => {
+      hideEn = !hideEn;
+      hideBtn.classList.toggle("active", hideEn);
+      document.body.classList.toggle("en-hidden", hideEn);
+    });
+
+    pauseBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        wordPauseMs = parseInt(btn.dataset.pause, 10);
+        pauseBtns.forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    stopBtn.addEventListener("click", stopSpeech);
+
+    playAllBtn.addEventListener("click", () => {
+      ensureAudioCtx();
+      stopSpeech();
+      const cards = Array.from(contentArea.querySelectorAll(".sentence-card"));
+      if (!cards.length) return;
+      isQueueRunning = true;
+      const runNext = (idx) => {
+        if (!isQueueRunning || idx >= cards.length) {
+          isQueueRunning = false;
+          statusText.textContent = "本页连读完成。";
+          return;
+        }
+        const c = cards[idx];
+        c.scrollIntoView({ behavior: "smooth", block: "center" });
+        playCard(c, () => {
+          stepTimer = setTimeout(() => runNext(idx + 1), 650);
+        });
+      };
+      runNext(0);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => renderTab(btn.dataset.tab));
+    });
+
+    // Register Service Worker & trigger full offline audio caching
+    const ALL_AUDIO_URLS = Array.from(new Set([
+      ...Object.values(WORD_MANIFEST),
+      ...Object.values(SENT_MANIFEST)
+    ])).map(p => "./" + p);
+
+    function triggerOfflineCache() {
+      if (!("serviceWorker" in navigator)) {
+        offlineText.textContent = "当前环境在线朗读可用。";
+        cacheBtn.style.display = "none";
+        return;
+      }
+      navigator.serviceWorker.ready.then((reg) => {
+        const target = reg.active || navigator.serviceWorker.controller;
+        if (target) {
+          offlineText.textContent = `正在离线缓存 0 / ${ALL_AUDIO_URLS.length} 条语音…`;
+          target.postMessage({ type: "CACHE_ALL_AUDIO", urls: ALL_AUDIO_URLS });
+        }
+      });
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").then(() => {
+        navigator.serviceWorker.addEventListener("message", (event) => {
+          const d = event.data || {};
+          if (d.type === "CACHE_PROGRESS") {
+            if (d.done >= d.total) {
+              offlineBar.classList.add("ready");
+              offlineText.textContent = `✓ 全部 ${d.total} 条真人语音已缓存到本机，断网可听`;
+              cacheBtn.textContent = "已离线 ✓";
+            } else {
+              offlineText.textContent = `正在离线缓存 ${d.done} / ${d.total} 条语音…`;
+            }
+          }
+        });
+        setTimeout(triggerOfflineCache, 600);
+      }).catch(() => {
+        offlineText.textContent = "在线真人语音已就绪。";
+      });
+    }
+    cacheBtn.addEventListener("click", triggerOfflineCache);
+
+    renderTab("big-template");
+  </script>
+</body>
+</html>
